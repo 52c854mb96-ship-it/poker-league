@@ -32,6 +32,12 @@ The app keeps score only. It never accepts, holds or moves money.
 - **Public guides and tools**: articles on running a home league and three
   calculators (prize payouts, cash-game settle-up, league points), open to
   anyone without an account, with a sitemap for search engines.
+- **Rules by country**: a league takes its country from the time zone of the
+  device that creates it, with no location prompt. It then shows that
+  country's rules for private games before a session is logged, and reminds
+  you when a scoresheet passes a limit in them. Checked so far: Norway,
+  Sweden, Denmark, the United Kingdom and Germany. Other countries get a
+  notice to check locally.
 - **Cookie consent**: a banner that only appears when the site has optional
   cookies to ask about. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
 

@@ -57,11 +57,16 @@ export default function PrivacyPage() {
               <>
                 <strong>League data:</strong> the leagues you belong to and the results recorded
                 for you, by you or by other members. Leagues can also have a name, tagline and
-                picture.
+                picture. A league has a time zone and a country, taken from the time zone the
+                browser reports when the league is created. We do not ask for your location and
+                do not look it up from your IP address.
               </>
             ),
             rows: [
-              ["Why", "To keep scoresheets, leaderboards, statistics and the activity feed."],
+              [
+                "Why",
+                "To keep scoresheets, leaderboards, statistics and the activity feed, and to show the league the rules for private games in its country.",
+              ],
               [
                 "Legal basis",
                 "Needed to provide the service (art. 6(1)(b)). For results that other members record about you, including when you are added as a guest without an account: the league’s legitimate interest in keeping an accurate record of its own games (art. 6(1)(f)).",

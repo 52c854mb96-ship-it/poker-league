@@ -7,6 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { league, leaguePlayer, season } from "@/db/schema";
 import { logActivity } from "@/lib/data/activity";
+import { countryForTimeZone, isCountryCode } from "@/lib/countries";
 import { isIsoDate, isValidTimeZone } from "@/lib/dates";
 import { deleteImage, storeImage } from "@/lib/images";
 import { generateInviteCode, normaliseInviteCode } from "@/lib/invite";
@@ -87,6 +88,8 @@ export async function createLeague(
         format: input.format,
         currency: input.currency,
         timezone: input.timezone,
+        // Where the creator's device is. An admin can correct it in settings.
+        country: countryForTimeZone(input.timezone),
         inviteCode: generateInviteCode(),
       })
       .returning({ id: league.id });
@@ -169,6 +172,10 @@ const settingsSchema = z.object({
   tagline,
   currency: z.string().refine((c) => CURRENCY_CODES.includes(c), "Choose a currency."),
   sessionPolicy: z.enum(["members", "admins"]),
+  country: z
+    .string()
+    .refine((code) => code === "" || isCountryCode(code), "Choose a country from the list.")
+    .transform((code) => code || null),
 });
 
 export async function updateLeagueSettings(
@@ -190,6 +197,7 @@ export async function updateLeagueSettings(
       tagline: input.tagline,
       currency: input.currency,
       sessionPolicy: input.sessionPolicy,
+      country: input.country,
     })
     .where(eq(league.id, ctx.league.id));
 

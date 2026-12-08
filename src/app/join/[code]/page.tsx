@@ -4,11 +4,13 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { and, eq } from "drizzle-orm";
 import { JoinForm } from "@/components/join-form";
+import { FollowTheLaw } from "@/components/local-rules";
 import { SiteFooter } from "@/components/site-footer";
 import { Badge, Card, LeagueEmblem, LinkButton, LogoMark } from "@/components/ui";
 import { db } from "@/db";
 import { leaguePlayer } from "@/db/schema";
 import { APP_NAME } from "@/lib/brand";
+import { leagueCountry } from "@/lib/countries";
 import { getLeagueByInviteCode } from "@/lib/data/leagues";
 import { normaliseInviteCode } from "@/lib/invite";
 import { getOptionalUser } from "@/lib/session";
@@ -71,6 +73,7 @@ async function Invite({ params }: { params: Promise<{ code: string }> }) {
           </LinkButton>
         </div>
       )}
+      <FollowTheLaw country={leagueCountry(league)} verb="joining" />
     </Card>
   );
 }

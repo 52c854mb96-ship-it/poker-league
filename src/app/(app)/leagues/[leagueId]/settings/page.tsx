@@ -8,6 +8,7 @@ import {
 import { PageSkeleton } from "@/components/skeletons";
 import { LeaguePictureForm } from "@/components/picture-uploader";
 import { Card, EmptyState, LeagueEmblem, SectionTitle } from "@/components/ui";
+import { countryOptions } from "@/lib/countries";
 import { getLeagueContext } from "@/lib/data/leagues";
 import { displayInviteCode } from "@/lib/invite";
 
@@ -39,6 +40,8 @@ async function Settings({ params }: { params: Promise<{ leagueId: string }> }) {
             tagline={ctx.league.tagline}
             currency={ctx.league.currency}
             sessionPolicy={ctx.league.sessionPolicy}
+            country={ctx.country}
+            countries={countryOptions()}
           />
         </Card>
       </section>

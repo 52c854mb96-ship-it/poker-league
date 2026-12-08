@@ -116,6 +116,33 @@ the browser and share their arithmetic with unit-tested modules in `src/lib`
 (`payouts.ts`, `settle.ts`, `scoring.ts`). `/robots.txt` keeps search engines
 out of the signed-in app.
 
+## Country and local rules
+
+A league has a `country` (ISO 3166-1 code). `createLeague` derives it from the
+time zone the creator's browser reports, using `countryForTimeZone` in
+`src/lib/countries.ts`; the lookup table in `src/lib/time-zone-countries.ts`
+is generated from the tz database by
+`scripts/generate-time-zone-countries.mjs`. Admins can change it in settings,
+and leagues without a stored country fall back to their time zone
+(`leagueCountry`). `LeagueContext.country` carries the result.
+
+`src/lib/rules.ts` holds one entry per country whose rules have been read
+from official sources: a summary, conditions, caveats, numeric limits where
+the law has them, a helpline and the sources. Everything that depends on the
+country reads from there: the folded note above the scoresheet
+(`LocalRulesNote`), the scoresheet reminder (`sheetReminder`), the line under
+the create and join buttons (`FollowTheLaw`), the helpline list on
+`/responsible-play`, and the public pages under `/local-rules`. A country
+without an entry gets a general notice.
+
+To add a country: add an entry to `RULES`, add a page folder under
+`src/app/(marketing)/local-rules/<slug>` (copy an existing one; a unit test
+fails if it is missing), and record the sources in `docs/COMPLIANCE.md`. The
+country pages are separate static routes rather than one dynamic route
+because a single dynamic route that read `params` outside `<Suspense>`
+returned 500 under Cache Components partway through the full end-to-end run,
+though not when its tests ran alone.
+
 ## Cookie consent
 
 `src/lib/consent.ts` and `src/components/consent.tsx`. The only cookie the

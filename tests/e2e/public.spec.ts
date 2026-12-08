@@ -10,6 +10,7 @@ test.describe("public pages", () => {
       ...TOOLS.map((t) => [t.href, t.title]),
       ["/guides", "Guides"],
       ["/tools", "Tools"],
+      ["/local-rules", "Home poker rules by country"],
       ["/about", "About Poker League"],
       ["/responsible-play", "Responsible play"],
       ["/cookies", "Cookies"],

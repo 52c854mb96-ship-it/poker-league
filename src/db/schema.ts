@@ -137,6 +137,11 @@ export const league = pgTable("league", {
   currency: text("currency").notNull(),
   /** IANA time zone, used to decide which calendar day "today" is. */
   timezone: text("timezone").notNull().default("UTC"),
+  /**
+   * ISO 3166-1 code of the country the league plays in. Decides which local
+   * rules are shown. Null on older leagues, which fall back to the time zone.
+   */
+  country: text("country"),
   inviteCode: text("invite_code").notNull().unique(),
   /** Who may start a session: any member, or admins only. */
   sessionPolicy: text("session_policy")

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LocalRulesNote } from "@/components/local-rules";
 import { ScoresheetForm } from "@/components/scoresheet-form";
 import { PageSkeleton } from "@/components/skeletons";
 import { EmptyState, LinkButton, PageTitle } from "@/components/ui";
@@ -41,13 +42,17 @@ async function NewSession({ params }: { params: Promise<{ leagueId: string }> })
     .map((p) => ({ id: p.id, name: p.displayName, isGuest: p.role === "guest", image: p.image }));
 
   return (
-    <ScoresheetForm
-      leagueId={leagueId}
-      format={ctx.league.format}
-      currency={ctx.league.currency}
-      today={ctx.today}
-      players={players}
-    />
+    <>
+      <LocalRulesNote country={ctx.country} />
+      <ScoresheetForm
+        leagueId={leagueId}
+        format={ctx.league.format}
+        currency={ctx.league.currency}
+        country={ctx.country}
+        today={ctx.today}
+        players={players}
+      />
+    </>
   );
 }
 

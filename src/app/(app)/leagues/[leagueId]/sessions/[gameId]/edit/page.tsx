@@ -42,6 +42,7 @@ async function EditSession({
       leagueId={leagueId}
       format={ctx.league.format}
       currency={ctx.league.currency}
+      country={ctx.country}
       today={ctx.today}
       players={players}
       initial={{

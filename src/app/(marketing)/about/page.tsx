@@ -28,9 +28,9 @@ export default function AboutPage() {
       </p>
       <p>
         It is for adults aged 18 and over. Whether you may play poker for money, and under
-        what conditions, depends on where you live. For Norway we have summarised{" "}
-        <Link href="/guides/home-poker-in-norway">the rules for home poker</Link>. Please also
-        read our page on <Link href="/responsible-play">responsible play</Link>.
+        what conditions, depends on where you live, and following that law is up to you. We
+        have summarised <Link href="/local-rules">the rules for the countries we have checked</Link>.
+        Please also read our page on <Link href="/responsible-play">responsible play</Link>.
       </p>
 
       <h2>Who runs it</h2>

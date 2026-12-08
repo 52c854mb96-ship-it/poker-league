@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Article, Callout } from "@/components/article";
+import { Article } from "@/components/article";
+import { Facts } from "@/components/prose";
 import { APP_NAME } from "@/lib/brand";
+import { countryName } from "@/lib/countries";
+import { LOCAL_RULES } from "@/lib/rules";
 
 const description =
   "Poker among friends should stay a game. Ground rules that keep it that way, the warning signs, and where to get free help.";
@@ -68,23 +71,35 @@ export default function Page() {
         worry you, say something kind, privately. That is what friends are for.
       </p>
 
-      <Callout title="Free, anonymous help in Norway">
-        <p>
-          <strong>Hjelpelinjen</strong> is for anyone worried about their own or someone
-          else’s gambling. It is run by Lotteritilsynet together with Blå Kors.
-        </p>
-        <p className="mt-2">
-          Phone <a href="tel:+4780080040">800 800 40</a>, weekdays 09:00 to 18:00. Chat on
-          weekdays 11:00 to 15:00 at{" "}
-          <a href="https://hjelpelinjen.no/" rel="noopener">
-            hjelpelinjen.no
-          </a>
-          . Outside those hours you can write to{" "}
-          <a href="mailto:post@hjelpelinjen.no">post@hjelpelinjen.no</a>.
-        </p>
-      </Callout>
+      <h2>Free, confidential help</h2>
       <p>
-        If you live outside Norway, your doctor or your country’s gambling regulator can
+        These services are for anyone worried about their own or someone else’s gambling.
+        They are free and you do not have to give your name.
+      </p>
+      <div className="not-prose">
+        <Facts
+          items={LOCAL_RULES.filter((rules) => rules.helpline).map((rules) => ({
+            title: countryName(rules.country),
+            rows: [
+              ["Service", rules.helpline!.name],
+              ["Reach them", rules.helpline!.detail],
+              [
+                "Website",
+                <a
+                  key="site"
+                  href={rules.helpline!.href}
+                  rel="noopener"
+                  className="text-gold underline underline-offset-2"
+                >
+                  {new URL(rules.helpline!.href).hostname.replace(/^www\./, "")}
+                </a>,
+              ],
+            ],
+          }))}
+        />
+      </div>
+      <p>
+        If your country is not listed, your doctor or your country’s gambling regulator can
         point you to a similar free service.
       </p>
 
@@ -97,8 +112,8 @@ export default function Page() {
       <h2>Know the rules where you live</h2>
       <p>
         Whether private poker for money is allowed, and under what conditions, depends on
-        the country. For Norway, see our summary of{" "}
-        <Link href="/guides/home-poker-in-norway">the rules for home poker</Link>.
+        the country. See <Link href="/local-rules">home poker rules by country</Link> for
+        the ones we have checked.
       </p>
     </Article>
   );

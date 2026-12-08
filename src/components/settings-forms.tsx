@@ -14,12 +14,16 @@ export function LeagueSettingsForm({
   tagline,
   currency,
   sessionPolicy,
+  country,
+  countries,
 }: {
   leagueId: string;
   name: string;
   tagline: string | null;
   currency: string;
   sessionPolicy: SessionPolicy;
+  country: string | null;
+  countries: [string, string][];
 }) {
   const [state, action] = useActionState(updateLeagueSettings, null);
   return (
@@ -50,6 +54,20 @@ export function LeagueSettingsForm({
           {CURRENCIES.map(([code, label]) => (
             <option key={code} value={code}>
               {code} · {label}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field
+        label="Where you play"
+        htmlFor="settings-country"
+        hint="Picked up from the time zone of the device that created the league. It decides which local rules the league shows."
+      >
+        <Select id="settings-country" name="country" defaultValue={country ?? ""}>
+          <option value="">Not set</option>
+          {countries.map(([code, label]) => (
+            <option key={code} value={code}>
+              {label}
             </option>
           ))}
         </Select>

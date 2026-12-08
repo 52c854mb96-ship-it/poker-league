@@ -41,19 +41,21 @@ export default function TermsPage() {
       <h2>Your responsibilities</h2>
       <ul>
         <li>
-          Whether and how you may play poker for money depends on where you
-          live. Following the law that applies to your games is your
-          responsibility.
+          <strong>You follow the law where you play.</strong> Whether and how you may play
+          poker for money depends on the country, and sometimes the region, your games
+          take place in. Keeping your games within that law is your responsibility, and
+          you agree to do so.
         </li>
         <li>
           <strong>You must be 18 or older</strong> to create an account, and old enough to
-          play poker legally where you live.
+          play poker legally where you live if that age is higher.
         </li>
         <li>
-          If you play in Norway, private poker for money is only lawful under the conditions
-          in the gambling regulation, such as play in a private home and at most 1,000
-          kroner staked per player per gathering. See our{" "}
-          <Link href="/guides/home-poker-in-norway">summary of the rules</Link>.
+          Each league has a country, taken from the time zone of the device that created
+          it and adjustable by the league’s admins. For the countries in our{" "}
+          <Link href="/local-rules">rules by country</Link> the league shows a summary of
+          the local conditions. These summaries are a help, not legal advice, and a
+          country not being listed does not mean that playing for money is allowed there.
         </li>
         <li>
           Do not use the service to organise poker as a business, to advertise games to
@@ -97,7 +99,8 @@ export default function TermsPage() {
       <p>
         These terms are governed by Norwegian law. If you use the service as a consumer,
         this does not take away any rights you have under the mandatory consumer protection
-        rules of the country where you live.
+        rules of the country where you live. The rules for the poker games themselves are
+        those of the place where you play.
       </p>
 
       <h2>Changes</h2>

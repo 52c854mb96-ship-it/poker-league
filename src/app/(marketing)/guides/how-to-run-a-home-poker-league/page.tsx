@@ -102,8 +102,9 @@ export default function Page() {
       </p>
       <p>
         Check what the law says where you live, too. Rules for private games differ
-        a lot between countries. If you play in Norway, see{" "}
-        <Link href="/guides/home-poker-in-norway">home poker in Norway</Link>.
+        a lot between countries. See{" "}
+        <Link href="/local-rules">home poker rules by country</Link> for the ones we have
+        checked.
       </p>
 
       <h2>5. Record every night the same way</h2>

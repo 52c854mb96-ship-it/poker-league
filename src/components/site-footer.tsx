@@ -6,6 +6,7 @@ import { LogoMark } from "./ui";
 
 const LEGAL = [
   { href: "/about", label: "About" },
+  { href: "/local-rules", label: "Rules by country" },
   { href: "/responsible-play", label: "Responsible play" },
   { href: "/terms", label: "Terms" },
   { href: "/privacy", label: "Privacy" },

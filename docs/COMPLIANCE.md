@@ -1,4 +1,9 @@
-# Compliance notes (Norway)
+# Compliance notes
+
+The site will be run by a Norwegian company, so cookies, privacy, marketing
+and the operator details follow Norwegian law. The rules for the poker games
+themselves are those of the country a league plays in; see "Poker, country by
+country".
 
 What the law asks for, what the site does about it, and what is still open.
 Sources were read on 8 December 2026. This is an engineering record, not
@@ -60,45 +65,95 @@ direkte tilgjengelig". [Lovdata](https://lovdata.no/dokument/NL/lov/2003-05-23-3
 
 `/about`, `/terms` and `/privacy` show these once configured.
 
-**Open:** whether the Act covers a private individual's free, ad-funded site
-is not settled in the text. Publishing the details anyway is the safe choice
-and is also what an ad network's reviewers look for.
+The operator will be a Norwegian AS, which the Act covers without doubt. The
+details stay unset until the company exists.
 
-## Poker
+## Poker, country by country
 
-**Rule.** Pengespilloven § 22 and pengespillforskriften § 36 b allow poker for
-money without a licence in a private home, with at most 20 players, at most
-1,000 kroner staked per player per gathering, and no professional character.
-Not on digital platforms, no paid helper, 18-year limit (§ 7; § 13 of the
-regulation).
-[Act](https://lovdata.no/dokument/NL/lov/2022-03-18-12),
-[regulation](https://lovdata.no/dokument/SF/forskrift/2022-11-17-1978),
-[Lotteritilsynet](https://lottstift.no/for-spillere/poker-i-norge/vilkar-for-private-pokerlag/).
+Norwegian rules are not applied to everyone. Each league has a country and the
+league shows that country's rules.
 
-What the site does:
+**How a league gets its country.** From the IANA time zone of the device that
+creates it (`Europe/Oslo` gives Norway), looked up in a table generated from
+the tz database (`src/lib/time-zone-countries.ts`). Nobody is asked for their
+location and no IP address is looked up, so no extra personal data is
+processed. Admins can correct the country in league settings. Leagues created
+before this existed fall back to their stored time zone.
 
-- It keeps score only. No game is played on it and it moves no money. This is
-  stated on the landing page, in the terms and on `/about`.
+**What the country changes.**
+
+- The currency a new league starts in.
+- A summary of the local rules above the scoresheet, with a link to a public
+  page that lists the official sources (`/local-rules/<country>`).
+- A reminder on the scoresheet when a game passes a number in those rules. It
+  informs; it does not block.
+- Where a regular money league is likely not allowed (Germany), the summary is
+  open by default and suggests a points-only league.
+- Every other country gets a notice that we have not checked its rules.
+
+**Asking people to follow their own law.** Sign-up, creating a league and
+joining a league each say that you agree to keep your games within the law
+that applies where you play. The terms say the same.
+
+**What every league gets, whatever the country.**
+
+- The site keeps score only. No game is played on it and it moves no money.
+  This is stated on the landing page, in the terms and on `/about`.
 - Accounts are for people aged 18 and over (sign-up, terms, footer).
-- `/guides/home-poker-in-norway` summarises the conditions with links to the
-  sources, and says plainly what is not settled.
-- The scoresheet shows a reminder when a sheet in kroner passes 1,000 kr for
-  one player or 20 players. It informs; it does not block.
-- `/responsible-play` gives ground rules and the Hjelpelinjen contact details.
+- `/responsible-play` gives ground rules and the helpline for each checked
+  country.
 - The terms forbid using the service to run poker as a business or to promote
   gambling services. The site links to no gambling operators.
 
-**Open, and only Lotteritilsynet can answer:**
+### Countries checked on 8 December 2026
 
-- Whether a scorekeeping website could be seen as helping to offer gambling,
-  or as a "digital platform" in the sense of § 22. Nothing published addresses
-  tools of this kind either way.
+The entries live in `src/lib/rules.ts`. Only statements found in an official
+source are in them; anything the sources leave open is listed as a caveat on
+the public page. Re-read the sources before relying on an entry, and at least
+once a year.
+
+| Country | Rule in short | Main sources |
+| --- | --- | --- |
+| Norway | Allowed in a private home, at most 20 players, at most 1,000 kr per player per gathering, no professional character, 18+, no credit, no paid helper, not on digital platforms. | [Pengespilloven](https://lovdata.no/dokument/NL/lov/2022-03-18-12) §§ 7, 22; [pengespillforskriften](https://lovdata.no/dokument/SF/forskrift/2022-11-17-1978) §§ 13, 36 b; [Lotteritilsynet](https://lottstift.no/for-spillere/poker-i-norge/vilkar-for-private-pokerlag/) |
+| Sweden | No licence needed when private, among people who are close, not organised or professional, not online, and for low amounts. No figures. | [Spellagen](https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/spellag-20181138_sfs-2018-1138/) 3 kap. 4 § 2; [Spelinspektionen](https://www.spelinspektionen.se/spelare/spelform/Kortspel/) |
+| Denmark | Games played privately for small amounts are outside the Gambling Act. The Criminal Code targets gambling as a business and in public places. No figures. | [Spilleloven](https://www.retsinformation.dk/eli/lta/2025/1182) § 2(3); [straffeloven](https://www.retsinformation.dk/eli/lta/2025/1294) §§ 203, 204; [Spillemyndigheden](https://spillemyndigheden.dk/virksomheder-og-foreninger/spil-der-kraever-en-tilladelse/spil-der-ikke-kraever-en-tilladelse) |
+| United Kingdom | England, Wales and Scotland: private gaming is exempt if there is no charge for taking part and no public access. No stake or player limits. Northern Ireland has its own Order. | [Gambling Act 2005](https://www.legislation.gov.uk/ukpga/2005/19/schedule/15) s. 296 and Schedule 15; [Gambling Commission](https://www.gamblingcommission.gov.uk/public-and-players/guide/page/private-gambling-and-gaming) |
+| Germany | Unlicensed public gambling is an offence for organisers and players, and habitual gambling in closed groups counts as public. A regular money league should assume it is covered. | [StGB § 284](https://www.gesetze-im-internet.de/stgb/__284.html), [§ 285](https://www.gesetze-im-internet.de/stgb/__285.html); [GlüStV 2021 § 3](https://www.gesetze-bayern.de/Content/Document/StVGlueStV2021-3) |
+
+Things to re-check:
+
+- Norway: pengespillforskriften § 36 was amended on 8 September 2026. The
+  limits above match both Lovdata and Lotteritilsynet's page as of December
+  2026; what the amendment changed was not looked into.
+- Denmark: an amending act takes effect on 1 January 2027. It leaves § 2(3)
+  alone but renumbers other sections.
+- Sweden: a 2025 ministry memorandum proposes changes to the scope of the
+  Gambling Act. Nothing enacted was found.
+- Germany: a 2023 ministry paper proposed repealing §§ 284 to 287. Not enacted.
+- United Kingdom: helpline coverage changed in 2026 (Wales has its own line).
+
+### Open questions
+
+No regulator in any of the five countries has published anything on recurring
+leagues among friends, or on scorekeeping tools. For Norway, where the company
+will sit, only Lotteritilsynet can answer:
+
+- Whether a scorekeeping website could be seen as helping to offer gambling
+  (§ 4), as a "digital platform" in the sense of § 22, or as a paid helper.
 - Whether a recurring league among the same friends stays clear of
   "profesjonelt preg", given the regulator's wording against poker "med
   arrangør".
+- Whether marketing the scoreboard could count as marketing gambling (§ 6).
 
-A short written question to Lotteritilsynet before public promotion would
-settle both.
+A draft enquiry is in [lotteritilsynet-henvendelse.md](lotteritilsynet-henvendelse.md).
+Lotteritilsynet asks for concrete questions by email to
+postmottak@lottstift.no and states a processing time of up to one month. It
+offers guidance, not binding advance rulings.
+
+The equivalent questions for the other countries (does the site count as
+"promotion" in Sweden, or as "providing facilities" in Germany or Great
+Britain) have not been researched. They matter most if the site is marketed
+in those countries.
 
 ## Marketing
 

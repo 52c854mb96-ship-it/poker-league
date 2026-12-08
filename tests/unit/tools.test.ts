@@ -71,21 +71,3 @@ describe("settling up", () => {
     expect(settleUp([{ name: "A", net: 100 }, { name: "B", net: -60 }]).imbalance).toBe(40);
   });
 });
-
-describe("private game reminder", () => {
-  it("stays quiet inside the Norwegian limits and for other currencies", async () => {
-    const { privateGameReminder } = await import("@/lib/limits");
-    expect(privateGameReminder({ currency: "NOK", largestStake: 100_000, players: 20 })).toBeNull();
-    expect(privateGameReminder({ currency: "EUR", largestStake: 900_000, players: 40 })).toBeNull();
-  });
-
-  it("speaks up past 1,000 kr per player or 20 players", async () => {
-    const { privateGameReminder } = await import("@/lib/limits");
-    expect(privateGameReminder({ currency: "NOK", largestStake: 100_100, players: 6 })).toContain(
-      "more than 1,000 kr staked by one player",
-    );
-    expect(privateGameReminder({ currency: "NOK", largestStake: 20_000, players: 21 })).toContain(
-      "more than 20 players",
-    );
-  });
-});

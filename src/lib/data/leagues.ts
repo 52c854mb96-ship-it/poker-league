@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { and, asc, desc, eq, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { game, league, leaguePlayer, season, user as userTable } from "@/db/schema";
+import { leagueCountry } from "@/lib/countries";
 import { seasonPhase, todayIn } from "@/lib/dates";
 import { requireUser, type CurrentUser } from "@/lib/session";
 import { logActivity } from "./activity";
@@ -25,6 +26,8 @@ export type LeagueContext = {
   league: League;
   me: Player;
   isAdmin: boolean;
+  /** ISO code of the country the league plays in, when known. */
+  country: string | null;
   /** Today's calendar date in the league's time zone. */
   today: string;
   seasons: Season[];
@@ -132,6 +135,7 @@ export const getLeagueContext = cache(async (leagueId: string): Promise<LeagueCo
     league: row.league,
     me: row.me,
     isAdmin: row.me.role === "admin",
+    country: leagueCountry(row.league),
     today,
     seasons,
     currentSeason: pickCurrentSeason(seasons, today),
@@ -196,6 +200,8 @@ export async function getLeagueByInviteCode(code: string) {
       tagline: league.tagline,
       image: league.image,
       format: league.format,
+      country: league.country,
+      timezone: league.timezone,
       members: sql<number>`(
         select count(*)::int from ${leaguePlayer} lp
         where lp.league_id = "league"."id" and lp.status = 'active' and lp.user_id is not null

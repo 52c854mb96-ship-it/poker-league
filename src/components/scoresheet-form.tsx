@@ -7,8 +7,8 @@ import { ArrowDown, ArrowUp, Minus, Plus, X } from "lucide-react";
 import { saveGame, type GameInput } from "@/actions/games";
 import type { LeagueFormat } from "@/db/schema";
 import { cn } from "@/lib/cn";
-import { privateGameReminder } from "@/lib/limits";
 import { formatMoney, parseAmount, toInputValue } from "@/lib/money";
+import { rulesHref, sheetReminder } from "@/lib/rules";
 import { tournamentCost, tournamentPoints } from "@/lib/scoring";
 import { Avatar, Badge, Button, Card, Field, FormMessage, Input, inputClass } from "./ui";
 
@@ -53,6 +53,7 @@ export function ScoresheetForm({
   leagueId,
   format,
   currency,
+  country,
   today,
   players,
   initial,
@@ -60,6 +61,8 @@ export function ScoresheetForm({
   leagueId: string;
   format: LeagueFormat;
   currency: string;
+  /** ISO code of the country the league plays in; picks the local limits. */
+  country: string | null;
   today: string;
   players: SheetPlayer[];
   initial?: SheetInitial;
@@ -114,7 +117,7 @@ export function ScoresheetForm({
     }
     return { moneyIn, moneyOut, imbalance: moneyOut - moneyIn, invalid, largestStake };
   }, [rows, currency, isTournament, tournamentBuyIn]);
-  const reminder = privateGameReminder({
+  const reminder = sheetReminder(country, {
     currency,
     largestStake: totals.largestStake,
     players: rows.length,
@@ -494,7 +497,7 @@ export function ScoresheetForm({
       {reminder ? (
         <FormMessage tone="info">
           {reminder}{" "}
-          <Link href="/guides/home-poker-in-norway" target="_blank" className="underline underline-offset-2">
+          <Link href={rulesHref(country)} target="_blank" className="underline underline-offset-2">
             See the rules
           </Link>
           .

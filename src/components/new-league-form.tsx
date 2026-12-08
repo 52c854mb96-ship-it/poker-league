@@ -3,7 +3,9 @@
 import { useActionState, useState, useSyncExternalStore } from "react";
 import { createLeague } from "@/actions/leagues";
 import { cn } from "@/lib/cn";
+import { countryForTimeZone, countryName, currencyForCountry } from "@/lib/countries";
 import { CURRENCIES } from "@/lib/money";
+import { rulesFor, rulesHref } from "@/lib/rules";
 import { SubmitButton } from "./submit-button";
 import { Field, FormMessage, Input, Select } from "./ui";
 
@@ -22,31 +24,6 @@ const FORMATS = [
 
 const subscribeToNothing = () => () => {};
 
-function guessCurrency(timeZone: string): string {
-  const byZone: Record<string, string> = {
-    "Europe/Oslo": "NOK",
-    "Europe/Stockholm": "SEK",
-    "Europe/Copenhagen": "DKK",
-    "Europe/London": "GBP",
-    "Europe/Zurich": "CHF",
-    "Europe/Warsaw": "PLN",
-    "Europe/Prague": "CZK",
-    "Atlantic/Reykjavik": "ISK",
-    "Asia/Tokyo": "JPY",
-    "Asia/Kolkata": "INR",
-    "Africa/Johannesburg": "ZAR",
-    "America/Sao_Paulo": "BRL",
-    "America/Mexico_City": "MXN",
-    "America/Toronto": "CAD",
-    "America/Vancouver": "CAD",
-    "Pacific/Auckland": "NZD",
-  };
-  if (byZone[timeZone]) return byZone[timeZone];
-  if (timeZone.startsWith("Europe/")) return "EUR";
-  if (timeZone.startsWith("Australia/")) return "AUD";
-  return "USD";
-}
-
 export function NewLeagueForm({ startsOn, endsOn }: { startsOn: string; endsOn: string }) {
   const [state, action] = useActionState(createLeague, null);
   const [format, setFormat] = useState<"cash" | "tournament">("cash");
@@ -57,7 +34,9 @@ export function NewLeagueForm({ startsOn, endsOn }: { startsOn: string; endsOn: 
     () => "UTC",
   );
   const [chosenCurrency, setCurrency] = useState<string | null>(null);
-  const currency = chosenCurrency ?? guessCurrency(timezone);
+  // Where the device is, read from its time zone. No location prompt needed.
+  const country = countryForTimeZone(timezone);
+  const currency = chosenCurrency ?? currencyForCountry(country);
 
   return (
     <form action={action} className="flex flex-col gap-6">
@@ -161,6 +140,31 @@ export function NewLeagueForm({ startsOn, endsOn }: { startsOn: string; endsOn: 
       <input type="hidden" name="timezone" value={timezone} />
       {state && !state.ok ? <FormMessage>{state.error}</FormMessage> : null}
       <SubmitButton pendingLabel="Creating…">Create league</SubmitButton>
+      <p className="text-[13px] leading-snug text-muted" data-testid="new-league-country">
+        {country ? (
+          <>
+            Your device says you are in <span className="text-text">{countryName(country)}</span>,
+            so the league will show{" "}
+            {rulesFor(country) ? "the rules for private games there" : "a reminder to check the rules there"}
+            . You can change the country in settings.{" "}
+          </>
+        ) : null}
+        {rulesFor(country)?.pointsOnly ? (
+          <>
+            A regular league for money is likely not allowed there. For a points-only league,
+            choose Tournaments and leave the buy-in empty.{" "}
+          </>
+        ) : null}
+        By creating a league you agree to keep your games within the law that applies where
+        you play.{" "}
+        <a
+          href={rulesHref(country)}
+          target="_blank"
+          className="text-gold underline underline-offset-2 hover:text-gold-bright"
+        >
+          {rulesFor(country) ? `Rules in ${countryName(country!)}` : "Local rules"}
+        </a>
+      </p>
     </form>
   );
 }
