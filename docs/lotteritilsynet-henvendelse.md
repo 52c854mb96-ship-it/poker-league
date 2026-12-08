@@ -11,10 +11,10 @@ feltene i hakeparentes før sending. Henvendelsen blir journalført og kan bli o
 Hei,
 
 Jeg planlegger å lansere en gratis nettjeneste der vennegjenger kan føre resultater fra
-pokerkvelder de spiller hjemme hos hverandre. Tjenesten skal drives av et norsk
-aksjeselskap som er under stiftelse. Før selskapet stiftes og tjenesten markedsføres,
-ønsker jeg Lotteritilsynets veiledning om hvordan tjenesten forholder seg til
-pengespilloven og pengespillforskriften.
+pokerkvelder de spiller hjemme hos hverandre. Tjenesten er tenkt drevet gjennom et
+norsk aksjeselskap. Før tjenesten lanseres og markedsføres, ønsker jeg
+Lotteritilsynets veiledning om hvordan den forholder seg til pengespilloven og
+pengespillforskriften.
 
 ## Kort om tjenesten
 
@@ -103,4 +103,3 @@ Med vennlig hilsen
 [Adresse]
 [Telefon]
 [E-post]
-På vegne av selskap under stiftelse

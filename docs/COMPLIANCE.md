@@ -66,7 +66,7 @@ direkte tilgjengelig". [Lovdata](https://lovdata.no/dokument/NL/lov/2003-05-23-3
 `/about`, `/terms` and `/privacy` show these once configured.
 
 The operator will be a Norwegian AS, which the Act covers without doubt. The
-details stay unset until the company exists.
+details stay unset until the owner provides them.
 
 ## Poker, country by country
 

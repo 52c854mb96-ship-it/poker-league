@@ -23,8 +23,8 @@ regulator) at postmottak@lottstift.no. The text is in
 processing time of up to one month and give guidance, not binding rulings.
 
 The owner will bring their answer to a new session. Until then, nothing is
-blocked technically, but the company, the name, the domain and the marketing
-all wait for it.
+blocked technically, but the name, the operator details, the domain and the
+marketing all wait for it.
 
 ## When the answer arrives
 
@@ -58,8 +58,10 @@ under "Open questions", and set a new `checked` date on the Norway entry.
 ## After that, in this order
 
 1. **Name.** Agree it with the owner, then rename (see point 5 above).
-2. **Company.** The operator will be a Norwegian AS, set up by the owner.
-   Once it exists, set these on Railway and redeploy:
+2. **Operator details.** The service is to be run through a Norwegian AS
+   that the owner has. The owner has not shared its details, and the letter
+   to Lotteritilsynet does not name it. When the owner provides them, set
+   these on Railway and redeploy:
    `NEXT_PUBLIC_OPERATOR_NAME`, `NEXT_PUBLIC_OPERATOR_ADDRESS`,
    `NEXT_PUBLIC_OPERATOR_ORG_NUMBER`, `NEXT_PUBLIC_CONTACT_EMAIL`.
    They fill in `/about`, `/terms` and `/privacy`.

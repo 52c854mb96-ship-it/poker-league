@@ -189,7 +189,7 @@ tests/e2e/            Playwright
 
 Planned for later: achievements, challenges and forfeits, Google sign-in and
 custom date filters. Income is planned through ads on the public pages once
-the company and domain exist; see `docs/HANDOFF.md` for the order of work.
+the operator details and domain are in place; see `docs/HANDOFF.md` for the order of work.
 
 "Poker League" is a working title.
 
