@@ -10,6 +10,9 @@ export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (pathname === "/") {
+    // Background prefetches of the home link must get the home page itself;
+    // redirecting them makes the router ask /leagues for the wrong page.
+    if (request.headers.has("next-router-prefetch")) return NextResponse.next();
     return hasSessionCookie
       ? NextResponse.redirect(new URL("/leagues", request.url))
       : NextResponse.next();

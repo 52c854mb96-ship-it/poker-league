@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Minus, Plus, X } from "lucide-react";
 import { saveGame, type GameInput } from "@/actions/games";
 import type { LeagueFormat } from "@/db/schema";
@@ -86,7 +86,7 @@ export function ScoresheetForm({
   const [error, setError] = useState("");
   const [duplicateGameId, setDuplicateGameId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const lastStatus = useRef<"open" | "final">("final");
+  const [savingAs, setSavingAs] = useState<"open" | "final">("final");
 
   const onSheet = new Set(rows.map((r) => r.playerId).filter(Boolean));
   const available = players.filter((p) => !onSheet.has(p.id));
@@ -168,7 +168,7 @@ export function ScoresheetForm({
   }
 
   function submit(status: "open" | "final", allowDuplicateDate = false) {
-    lastStatus.current = status;
+    setSavingAs(status);
     setError("");
     setDuplicateGameId(null);
 
@@ -490,7 +490,7 @@ export function ScoresheetForm({
               <button
                 type="button"
                 className="font-medium underline"
-                onClick={() => submit(lastStatus.current, true)}
+                onClick={() => submit(savingAs, true)}
               >
                 This was a second game, log it anyway
               </button>
@@ -501,7 +501,7 @@ export function ScoresheetForm({
 
       <div className="flex flex-col gap-2.5 sm:flex-row-reverse sm:justify-start">
         <Button onClick={() => submit("final")} disabled={pending}>
-          {pending && lastStatus.current === "final"
+          {pending && savingAs === "final"
             ? "Saving…"
             : editing && initial?.status === "final"
               ? "Save changes"
@@ -511,7 +511,7 @@ export function ScoresheetForm({
         </Button>
         {!editing || initial?.status === "open" ? (
           <Button variant="secondary" onClick={() => submit("open")} disabled={pending}>
-            {pending && lastStatus.current === "open"
+            {pending && savingAs === "open"
               ? "Saving…"
               : editing
                 ? "Save, keep open"

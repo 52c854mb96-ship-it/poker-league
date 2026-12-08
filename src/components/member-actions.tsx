@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { leaveLeague } from "@/actions/leagues";
 import {
   linkGuestToMember,
@@ -111,11 +111,14 @@ export function GuestTools({
   const [memberId, setMemberId] = useState("");
   const [linkError, setLinkError] = useState("");
   const [linking, startLinking] = useTransition();
-  const [renameState, renameAction] = useActionState(renameGuest, null);
-
-  useEffect(() => {
-    if (renameState?.ok) setOpen(false);
-  }, [renameState]);
+  const [renameState, renameAction] = useActionState(
+    async (previous: Awaited<ReturnType<typeof renameGuest>> | null, formData: FormData) => {
+      const result = await renameGuest(previous, formData);
+      if (result.ok) setOpen(false);
+      return result;
+    },
+    null,
+  );
 
   function link() {
     if (!memberId) return;

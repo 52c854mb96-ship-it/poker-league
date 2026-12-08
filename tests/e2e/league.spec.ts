@@ -147,7 +147,8 @@ test.describe("cash league", () => {
     await guestRow.getByRole("button", { name: "Manage" }).click();
     await guestRow.getByRole("combobox").selectOption({ label: "Bob" });
     await guestRow.getByRole("button", { name: "Link", exact: true }).click();
-    await expect(alice.getByRole("button", { name: "Manage" })).toHaveCount(1);
+    // The guest disappears once their results have moved to the member.
+    await expect(guestRow).toHaveCount(0);
 
     await bob.goto(`/profile`);
     await expect(bob.getByText("1 session played")).toBeVisible();

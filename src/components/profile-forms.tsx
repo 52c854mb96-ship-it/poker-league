@@ -104,7 +104,7 @@ export function DeleteAccountForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <p className="text-[15px] leading-snug text-muted">
         Your account is removed immediately. Results you took part in stay in each
-        league under the name “Deleted player” so other members' standings remain
+        league under the name “Deleted player” so other members’ standings remain
         correct. A league where you are the only member is deleted.
       </p>
       <Field label="Confirm with your password" htmlFor="delete-password">

@@ -38,7 +38,7 @@ export default function TermsPage() {
           responsibility.
         </li>
         <li>You must be old enough to play poker legally where you live.</li>
-        <li>Keep your password private and do not use someone else's account.</li>
+        <li>Keep your password private and do not use someone else’s account.</li>
         <li>
           Do not use the service to harass people, to break the law, or to
           disrupt it for others.
@@ -53,7 +53,7 @@ export default function TermsPage() {
         </li>
         <li>
           When you leave a league or delete your account, results you took part
-          in stay on that league's history so that other members' standings
+          in stay on that league’s history so that other members’ standings
           remain correct. After account deletion they are shown under an
           anonymous name.
         </li>

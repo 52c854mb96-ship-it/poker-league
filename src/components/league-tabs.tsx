@@ -42,3 +42,10 @@ export function LeagueTabs({ leagueId, isAdmin }: { leagueId: string; isAdmin: b
     </nav>
   );
 }
+
+/** Renders its children except on the scoresheet pages, where the action would be redundant. */
+export function HideWhileLogging({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  if (/\/sessions\/(new|[^/]+\/edit)$/.test(pathname)) return null;
+  return <>{children}</>;
+}

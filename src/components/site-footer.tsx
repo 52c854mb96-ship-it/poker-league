@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { APP_NAME } from "@/lib/brand";
 
-export function SiteFooter() {
+export function SiteFooter({ narrow = false }: { narrow?: boolean }) {
   return (
     <footer className="mt-auto border-t border-line">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-5 py-6 text-[13px] text-faint sm:flex-row sm:items-center sm:justify-between">
+      <div
+        className={`mx-auto flex w-full flex-col gap-3 py-6 ${narrow ? "max-w-3xl px-4" : "max-w-5xl px-5"} text-[13px] text-faint sm:flex-row sm:items-center sm:justify-between`}
+      >
         <p>
           {APP_NAME} keeps score only. It never handles money, bets or payments.
         </p>

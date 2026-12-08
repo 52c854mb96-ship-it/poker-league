@@ -33,6 +33,17 @@ function trend(nights: PlayerNight[], pick: (night: PlayerNight) => number, divi
   ];
 }
 
+function streakHint(streak: number, isTournament: boolean): string {
+  const count = Math.abs(streak);
+  const unit = isTournament ? "session" : "night";
+  if (streak > 0) {
+    return isTournament
+      ? `win${count === 1 ? "" : "s"} in a row`
+      : `winning night${count === 1 ? "" : "s"} in a row`;
+  }
+  return `${unit}${count === 1 ? "" : "s"} since a win`;
+}
+
 function currencySymbol(currency: string): string {
   return (
     new Intl.NumberFormat("en", { style: "currency", currency, currencyDisplay: "narrowSymbol" })
@@ -140,15 +151,7 @@ async function PlayerStats({
             ) : null}
             <Stat
               label="Current streak"
-              hint={
-                isTournament
-                  ? stats.streak > 0
-                    ? "wins in a row"
-                    : "sessions since a win"
-                  : stats.streak > 0
-                    ? "winning nights in a row"
-                    : "nights without a win"
-              }
+              hint={streakHint(stats.streak, isTournament)}
             >
               {Math.abs(stats.streak)}
             </Stat>

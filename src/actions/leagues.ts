@@ -20,6 +20,19 @@ import {
   type ActionResult,
 } from "./shared";
 
+/** A generous cap that stops one account from mass-creating leagues. */
+const MAX_LEAGUES_PER_USER = 30;
+
+async function atLeagueLimit(userId: string): Promise<boolean> {
+  const memberships = await db
+    .select({ id: leaguePlayer.id })
+    .from(leaguePlayer)
+    .where(and(eq(leaguePlayer.userId, userId), eq(leaguePlayer.status, "active")));
+  return memberships.length >= MAX_LEAGUES_PER_USER;
+}
+
+const TOO_MANY_LEAGUES = `You can be in at most ${MAX_LEAGUES_PER_USER} leagues at once. Leave one first.`;
+
 const leagueName = z
   .string()
   .trim()
@@ -54,6 +67,7 @@ export async function createLeague(
   const parsed = createSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fail(firstIssue(parsed.error));
   const input = parsed.data;
+  if (await atLeagueLimit(user.id)) return fail(TOO_MANY_LEAGUES);
 
   const leagueId = await db.transaction(async (tx) => {
     const [created] = await tx
@@ -111,6 +125,7 @@ export async function joinLeague(
     .where(and(eq(leaguePlayer.leagueId, found.id), eq(leaguePlayer.userId, user.id)));
 
   if (existing?.status === "active") redirect(`/leagues/${found.id}`);
+  if (await atLeagueLimit(user.id)) return fail(TOO_MANY_LEAGUES);
 
   await db.transaction(async (tx) => {
     if (existing) {

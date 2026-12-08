@@ -59,8 +59,8 @@ export default function PrivacyPage() {
         <li>
           You can delete your account on your profile page at any time. Your
           account details are removed immediately. Results you took part in
-          remain in each league's history under the name “Deleted player”, so
-          other members' standings stay correct.
+          remain in each league’s history under the name “Deleted player”, so
+          other members’ standings stay correct.
         </li>
       </ul>
       <ContactLine />

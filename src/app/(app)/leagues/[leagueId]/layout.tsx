@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronLeft, Plus } from "lucide-react";
-import { LeagueTabs } from "@/components/league-tabs";
+import { HideWhileLogging, LeagueTabs } from "@/components/league-tabs";
 import { Badge, LinkButton } from "@/components/ui";
 import { getLeagueContext, type LeagueContext } from "@/lib/data/leagues";
 import { daysBetween, formatDate, seasonPhase } from "@/lib/dates";
@@ -42,10 +42,12 @@ async function LeagueHeader({ params }: { params: Promise<{ leagueId: string }> 
           <p className="tabular mt-1 text-[15px] text-muted">{seasonLine(ctx)}</p>
         </div>
         {canLog ? (
-          <LinkButton href={`/leagues/${leagueId}/sessions/new`} className="max-sm:w-full">
-            <Plus className="size-4.5" aria-hidden />
-            Log a session
-          </LinkButton>
+          <HideWhileLogging>
+            <LinkButton href={`/leagues/${leagueId}/sessions/new`} className="max-sm:w-full">
+              <Plus className="size-4.5" aria-hidden />
+              Log a session
+            </LinkButton>
+          </HideWhileLogging>
         ) : null}
       </div>
       <LeagueTabs leagueId={leagueId} isAdmin={ctx.isAdmin} />

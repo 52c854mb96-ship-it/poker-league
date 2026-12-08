@@ -37,7 +37,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-6">{children}</main>
-      <SiteFooter />
+      <SiteFooter narrow />
     </>
   );
 }

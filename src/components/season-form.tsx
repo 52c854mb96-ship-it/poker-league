@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { deleteSeason, saveSeason } from "@/actions/seasons";
 import { ConfirmButton } from "./confirm-button";
 import { SubmitButton } from "./submit-button";
@@ -21,12 +21,15 @@ export function SeasonForm({
   canDelete?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState(saveSeason, null);
+  const [state, action] = useActionState(
+    async (previous: Awaited<ReturnType<typeof saveSeason>> | null, formData: FormData) => {
+      const result = await saveSeason(previous, formData);
+      if (result.ok) setOpen(false);
+      return result;
+    },
+    null,
+  );
   const prefix = season.id ?? "new";
-
-  useEffect(() => {
-    if (state?.ok) setOpen(false);
-  }, [state]);
 
   if (!open) {
     return (

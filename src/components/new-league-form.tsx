@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState, useSyncExternalStore } from "react";
 import { createLeague } from "@/actions/leagues";
 import { cn } from "@/lib/cn";
 import { CURRENCIES } from "@/lib/money";
@@ -19,6 +19,8 @@ const FORMATS = [
     body: "Play down to one winner. Ranked by points for finishing position.",
   },
 ] as const;
+
+const subscribeToNothing = () => () => {};
 
 function guessCurrency(timeZone: string): string {
   const byZone: Record<string, string> = {
@@ -48,16 +50,14 @@ function guessCurrency(timeZone: string): string {
 export function NewLeagueForm({ startsOn, endsOn }: { startsOn: string; endsOn: string }) {
   const [state, action] = useActionState(createLeague, null);
   const [format, setFormat] = useState<"cash" | "tournament">("cash");
-  const [currency, setCurrency] = useState("USD");
-  const [timezone, setTimezone] = useState("UTC");
-
-  useEffect(() => {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (zone) {
-      setTimezone(zone);
-      setCurrency(guessCurrency(zone));
-    }
-  }, []);
+  // The browser's time zone, read after hydration; the server renders "UTC".
+  const timezone = useSyncExternalStore(
+    subscribeToNothing,
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    () => "UTC",
+  );
+  const [chosenCurrency, setCurrency] = useState<string | null>(null);
+  const currency = chosenCurrency ?? guessCurrency(timezone);
 
   return (
     <form action={action} className="flex flex-col gap-6">
