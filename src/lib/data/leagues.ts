@@ -162,14 +162,14 @@ export async function listMyLeagues(userId: string): Promise<MyLeague[]> {
       role: leaguePlayer.role,
       members: sql<number>`(
         select count(*)::int from ${leaguePlayer} lp
-        where lp.league_id = ${league.id} and lp.status = 'active' and lp.user_id is not null
+        where lp.league_id = "league"."id" and lp.status = 'active' and lp.user_id is not null
       )`,
       games: sql<number>`(
         select count(*)::int from ${game} g
-        where g.league_id = ${league.id} and g.status = 'final'
+        where g.league_id = "league"."id" and g.status = 'final'
       )`,
       lastPlayedOn: sql<string | null>`(
-        select max(g.played_on)::text from ${game} g where g.league_id = ${league.id}
+        select max(g.played_on)::text from ${game} g where g.league_id = "league"."id"
       )`,
     })
     .from(leaguePlayer)
@@ -187,7 +187,7 @@ export async function getLeagueByInviteCode(code: string) {
       format: league.format,
       members: sql<number>`(
         select count(*)::int from ${leaguePlayer} lp
-        where lp.league_id = ${league.id} and lp.status = 'active' and lp.user_id is not null
+        where lp.league_id = "league"."id" and lp.status = 'active' and lp.user_id is not null
       )`,
     })
     .from(league)

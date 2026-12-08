@@ -17,16 +17,20 @@ import { formatMoney, fractionDigits } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Player stats" };
 
+/** Running totals, starting from a zero baseline so one night still draws a line. */
 function trend(nights: PlayerNight[], pick: (night: PlayerNight) => number, divisor: number): TrendPoint[] {
   let total = 0;
-  return nights.map((night) => {
-    total += pick(night);
-    return {
-      label: formatDate(night.playedOn, { year: false }),
-      total: total / divisor,
-      change: pick(night) / divisor,
-    };
-  });
+  return [
+    { label: "Start", total: 0, change: 0 },
+    ...nights.map((night) => {
+      total += pick(night);
+      return {
+        label: formatDate(night.playedOn, { year: false }),
+        total: total / divisor,
+        change: pick(night) / divisor,
+      };
+    }),
+  ];
 }
 
 function currencySymbol(currency: string): string {

@@ -43,7 +43,7 @@ export async function getPlayerStats(params: {
       points: gameResult.points,
       position: gameResult.position,
       fieldSize: sql<number>`(
-        select count(*)::int from ${gameResult} r where r.game_id = ${game.id}
+        select count(*)::int from ${gameResult} r where r.game_id = "game"."id"
       )`,
     })
     .from(gameResult)

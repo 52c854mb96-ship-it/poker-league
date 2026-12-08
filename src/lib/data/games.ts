@@ -80,17 +80,17 @@ export async function listGames(params: {
       status: game.status,
       seasonId: game.seasonId,
       players: sql<number>`(
-        select count(*)::int from ${gameResult} r where r.game_id = ${game.id}
+        select count(*)::int from ${gameResult} r where r.game_id = "game"."id"
       )`,
       volume: sql<number>`(
         select coalesce(sum(r.net) filter (where r.net > 0), 0)::int
-        from ${gameResult} r where r.game_id = ${game.id}
+        from ${gameResult} r where r.game_id = "game"."id"
       )`,
       top: sql<{ name: string; net: number; points: number } | null>`(
         select json_build_object('name', p.display_name, 'net', r.net, 'points', r.points)
         from ${gameResult} r
         join ${leaguePlayer} p on p.id = r.player_id
-        where r.game_id = ${game.id}
+        where r.game_id = "game"."id"
         order by r.position asc nulls last, r.net desc
         limit 1
       )`,
