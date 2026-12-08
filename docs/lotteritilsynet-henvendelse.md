@@ -18,7 +18,10 @@ pengespilloven og pengespillforskriften.
 
 ## Kort om tjenesten
 
-Arbeidstittelen er «Poker League». Tjenesten er en resultattavle, ikke et spill:
+Tjenesten har ikke fått et endelig navn. «Poker League» er bare en arbeidstittel.
+Navnet blir bestemt etter, og på bakgrunn av, Lotteritilsynets tilbakemelding.
+
+Tjenesten er en resultattavle, ikke et spill:
 
 - Det spilles ikke poker i tjenesten. Den har ingen kortstokk, ingen kortutdeling og
   ingen tilfeldighetsgenerator. Spillet foregår ved et fysisk bord.
@@ -82,7 +85,8 @@ Tiltak som allerede er bygget inn:
    resultatføringstjenesten, for eksempel i sosiale medier, kunne anses som
    markedsføring av pengespill uten tillatelse? Er det forhold ved utformingen, for
    eksempel visning av beløp eller ordbruk, som tilsynet mener bør endres for å unngå
-   dette?
+   dette? Siden navnet ikke er valgt ennå, tar jeg også gjerne imot synspunkter på om
+   det bør unngå ord som «poker» eller «liga».
 
 6. **Andre forhold.** Er det andre regler jeg bør være oppmerksom på, eller tiltak
    Lotteritilsynet anbefaler for en tjeneste som dette?
