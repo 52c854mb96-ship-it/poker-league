@@ -14,6 +14,24 @@ function safeNext(next: string | null): string {
   return next;
 }
 
+/**
+ * A brand-new account has no leagues, so the only places worth sending it are
+ * an invite it came in through, the new-league form, or the welcome screen.
+ * Anything else (say, a link to a league it is not part of) would dead-end.
+ */
+function destinationAfterSignUp(next: string | null): string {
+  const path = safeNext(next);
+  return path.startsWith("/join/") || path === "/leagues/new" ? path : "/leagues";
+}
+
+/**
+ * Signing in or out changes what every page shows, so start from a clean
+ * page load instead of patching the pages already on screen.
+ */
+export function leaveFor(path: string) {
+  window.location.assign(path);
+}
+
 function withNext(path: string, next: string | null): string {
   return next ? `${path}?next=${encodeURIComponent(next)}` : path;
 }
@@ -40,7 +58,6 @@ export function describeAuthError(
 }
 
 export function SignInForm() {
-  const router = useRouter();
   const next = useSearchParams().get("next");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -59,18 +76,17 @@ export function SignInForm() {
       setPending(false);
       return;
     }
-    router.replace(safeNext(next));
-    router.refresh();
+    leaveFor(safeNext(next));
   }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <Field label="Email" htmlFor="email">
-        <Input id="email" name="email" type="email" autoComplete="email" required autoFocus />
+      <Field label="Email" htmlFor="signin-email">
+        <Input id="signin-email" name="email" type="email" autoComplete="email" required autoFocus />
       </Field>
-      <Field label="Password" htmlFor="password">
+      <Field label="Password" htmlFor="signin-password">
         <Input
-          id="password"
+          id="signin-password"
           name="password"
           type="password"
           autoComplete="current-password"
@@ -97,7 +113,6 @@ export function SignInForm() {
 }
 
 export function SignUpForm() {
-  const router = useRouter();
   const next = useSearchParams().get("next");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -122,19 +137,18 @@ export function SignUpForm() {
       setPending(false);
       return;
     }
-    router.replace(safeNext(next));
-    router.refresh();
+    leaveFor(destinationAfterSignUp(next));
   }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <Field
         label="Name"
-        htmlFor="name"
+        htmlFor="signup-name"
         hint="This is how you appear on leaderboards. You can change it later."
       >
         <Input
-          id="name"
+          id="signup-name"
           name="name"
           autoComplete="nickname"
           required
@@ -142,12 +156,12 @@ export function SignUpForm() {
           autoFocus
         />
       </Field>
-      <Field label="Email" htmlFor="email">
-        <Input id="email" name="email" type="email" autoComplete="email" required />
+      <Field label="Email" htmlFor="signup-email">
+        <Input id="signup-email" name="email" type="email" autoComplete="email" required />
       </Field>
-      <Field label="Password" htmlFor="password" hint="At least 8 characters.">
+      <Field label="Password" htmlFor="signup-password" hint="At least 8 characters.">
         <Input
-          id="password"
+          id="signup-password"
           name="password"
           type="password"
           autoComplete="new-password"
@@ -218,8 +232,8 @@ export function ForgotPasswordForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <Field label="Email" htmlFor="email">
-        <Input id="email" name="email" type="email" autoComplete="email" required autoFocus />
+      <Field label="Email" htmlFor="forgot-email">
+        <Input id="forgot-email" name="email" type="email" autoComplete="email" required autoFocus />
       </Field>
       <FormMessage>{error}</FormMessage>
       <Button type="submit" disabled={pending}>
@@ -272,9 +286,9 @@ export function ResetPasswordForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <Field label="New password" htmlFor="password" hint="At least 8 characters.">
+      <Field label="New password" htmlFor="reset-password" hint="At least 8 characters.">
         <Input
-          id="password"
+          id="reset-password"
           name="password"
           type="password"
           autoComplete="new-password"

@@ -9,10 +9,10 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 type ButtonSize = "md" | "sm";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors select-none disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-[color,background-color,border-color,transform,box-shadow] duration-150 select-none active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-gold text-ink hover:bg-gold-bright active:bg-gold",
+  primary: "btn-primary text-ink",
   secondary:
     "border border-line-strong bg-raised text-text hover:border-faint hover:bg-line",
   ghost: "text-muted hover:text-text hover:bg-raised",
@@ -82,7 +82,7 @@ export function Field({
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={htmlFor} className="text-sm font-medium text-text">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-text/90">
         {label}
       </label>
       {children}
@@ -119,7 +119,7 @@ export function FormMessage({
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cn("rounded-card border border-line bg-surface", className)}
+      className={cn("card rounded-card border border-line bg-surface", className)}
       {...props}
     />
   );
@@ -136,9 +136,7 @@ export function SectionTitle({
 }) {
   return (
     <div className={cn("flex items-center justify-between gap-3", className)}>
-      <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">
-        {children}
-      </h2>
+      <h2 className="text-[15px] font-semibold tracking-tight text-text">{children}</h2>
       {action}
     </div>
   );
@@ -156,7 +154,7 @@ export function PageTitle({
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-text">{title}</h1>
+        <h1 className="font-display text-[28px] leading-tight text-text">{title}</h1>
         {description ? (
           <p className="mt-1 text-[15px] leading-snug text-muted">{description}</p>
         ) : null}
@@ -200,7 +198,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider",
+        "inline-flex items-center rounded-full border px-2 py-0.5 text-[12px] font-medium leading-4",
         tone === "neutral" && "border-line-strong text-muted",
         tone === "gold" && "border-gold/50 text-gold",
         tone === "felt" && "border-felt-bright/50 text-win",
@@ -228,18 +226,35 @@ function hueFor(seed: string): number {
   return hash % 360;
 }
 
-/** Avatars are generated from initials; photo uploads come later. */
+/** A player's picture, or their initials on a colour derived from their id. */
 export function Avatar({
   name,
   seed,
+  image,
   size = 36,
   className,
 }: {
   name: string;
   seed?: string;
+  image?: string | null;
   size?: number;
   className?: string;
 }) {
+  if (image) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- small, already-resized pictures served by our own route
+      <img
+        src={image}
+        alt=""
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
+        className={cn("shrink-0 rounded-full bg-raised object-cover ring-1 ring-white/10", className)}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
   const hue = hueFor(seed ?? name);
   return (
     <span
@@ -258,6 +273,85 @@ export function Avatar({
       }}
     >
       {initials(name)}
+    </span>
+  );
+}
+
+/**
+ * A league's picture. Without one, a felt-green crest with the league's
+ * initials stands in, so every league still has a face.
+ */
+export function LeagueEmblem({
+  name,
+  image,
+  size = 48,
+  className,
+}: {
+  name: string;
+  image?: string | null;
+  size?: number;
+  className?: string;
+}) {
+  const radius = Math.round(size * 0.28);
+  if (image) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- small, already-resized pictures served by our own route
+      <img
+        src={image}
+        alt=""
+        width={size}
+        height={size}
+        decoding="async"
+        className={cn("shrink-0 bg-raised object-cover ring-1 ring-white/10", className)}
+        style={{ width: size, height: size, borderRadius: radius }}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "emblem inline-flex shrink-0 items-center justify-center font-display text-gold-bright",
+        className,
+      )}
+      style={{ width: size, height: size, borderRadius: radius, fontSize: Math.round(size * 0.4) }}
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+/** Overlapping avatars for a quick sense of who is in the league. */
+export function AvatarStack({
+  people,
+  max = 5,
+  size = 28,
+}: {
+  people: { id: string; name: string; image?: string | null }[];
+  max?: number;
+  size?: number;
+}) {
+  const shown = people.slice(0, max);
+  const extra = people.length - shown.length;
+  return (
+    <span className="flex items-center" aria-hidden>
+      {shown.map((person, index) => (
+        <span
+          key={person.id}
+          className="rounded-full ring-2 ring-ink"
+          style={{ marginLeft: index === 0 ? 0 : -Math.round(size * 0.22) }}
+        >
+          <Avatar name={person.name} seed={person.id} image={person.image} size={size} />
+        </span>
+      ))}
+      {extra > 0 ? (
+        <span
+          className="tabular inline-flex items-center justify-center rounded-full bg-raised text-[11px] font-semibold text-muted ring-2 ring-ink"
+          style={{ width: size, height: size, marginLeft: -Math.round(size * 0.22) }}
+        >
+          +{extra}
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -301,9 +395,7 @@ export function Stat({
 }) {
   return (
     <Card className="flex flex-col gap-1 px-4 py-3.5">
-      <span className="text-[12px] font-medium uppercase tracking-wider text-muted">
-        {label}
-      </span>
+      <span className="text-[13px] text-muted">{label}</span>
       <span className="tabular text-xl font-semibold text-text">{children}</span>
       {hint ? <span className="text-[13px] text-muted">{hint}</span> : null}
     </Card>

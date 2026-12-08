@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col px-5 pb-12 pt-10 sm:pt-16">
         <Link
           href="/"
-          className="mb-8 flex items-center gap-2.5 self-start font-semibold tracking-tight"
+          className="mb-8 flex items-center gap-2.5 self-start font-display text-[18px]"
         >
           <LogoMark />
           {APP_NAME}

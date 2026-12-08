@@ -1,13 +1,14 @@
 import "server-only";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { game, gameResult, leaguePlayer } from "@/db/schema";
+import { game, gameResult, leaguePlayer, user } from "@/db/schema";
 
 export type Game = typeof game.$inferSelect;
 export type GameResult = typeof gameResult.$inferSelect;
 
 export type GameLine = GameResult & {
   name: string;
+  image: string | null;
   isGuest: boolean;
   userId: string | null;
 };
@@ -31,9 +32,11 @@ export async function getGame(leagueId: string, gameId: string): Promise<GameWit
       name: leaguePlayer.displayName,
       role: leaguePlayer.role,
       userId: leaguePlayer.userId,
+      image: user.image,
     })
     .from(gameResult)
     .innerJoin(leaguePlayer, eq(gameResult.playerId, leaguePlayer.id))
+    .leftJoin(user, eq(leaguePlayer.userId, user.id))
     .where(eq(gameResult.gameId, gameId))
     .orderBy(
       sql`${gameResult.position} asc nulls last`,
@@ -47,6 +50,7 @@ export async function getGame(leagueId: string, gameId: string): Promise<GameWit
     lines: lines.map((line) => ({
       ...line.result,
       name: line.name,
+      image: line.image,
       isGuest: line.role === "guest",
       userId: line.userId,
     })),

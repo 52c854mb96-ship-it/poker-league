@@ -20,6 +20,12 @@ export default function PrivacyPage() {
           never stored.
         </li>
         <li>
+          <strong>Pictures:</strong> a profile picture if you add one, and a
+          league picture if a league admin adds one. Pictures are shrunk to a
+          small square in your browser before they are uploaded. Replacing or
+          removing a picture deletes the old one.
+        </li>
+        <li>
           <strong>League data:</strong> the leagues you belong to and the
           session results recorded for you by you or other members.
         </li>
@@ -33,8 +39,14 @@ export default function PrivacyPage() {
       <h2>Who can see what</h2>
       <ul>
         <li>
-          Your display name and your results in a league are visible to the
-          members of that league only.
+          Your display name, profile picture and results in a league are
+          visible to the members of that league only.
+        </li>
+        <li>
+          Pictures are served from long, random web addresses rather than
+          behind a sign-in, so someone who is given a picture’s exact address
+          can open it. A league’s name, picture and tagline are also shown to
+          anyone who opens its invite link.
         </li>
         <li>Your email address is never shown to other members.</li>
         <li>Leagues are private. Only people with the invite code can join.</li>
@@ -55,7 +67,10 @@ export default function PrivacyPage() {
 
       <h2>Your choices</h2>
       <ul>
-        <li>You can change your display name and password on your profile page.</li>
+        <li>
+          You can change your display name, profile picture and password on your
+          profile page.
+        </li>
         <li>
           You can delete your account on your profile page at any time. Your
           account details are removed immediately. Results you took part in

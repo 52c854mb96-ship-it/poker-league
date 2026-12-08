@@ -60,7 +60,7 @@ async function Members({ params }: { params: Promise<{ leagueId: string }> }) {
                   href={`/leagues/${leagueId}/players/${member.id}`}
                   className="flex min-w-0 flex-1 items-center gap-3 hover:text-gold-bright"
                 >
-                  <Avatar name={member.displayName} seed={member.id} size={34} />
+                  <Avatar name={member.displayName} seed={member.id} image={member.image} size={36} />
                   <span className="truncate font-medium">{member.displayName}</span>
                   {member.id === ctx.me.id ? <span className="text-sm text-faint">you</span> : null}
                   {member.role === "admin" ? <Badge tone="gold">Admin</Badge> : null}
@@ -105,7 +105,7 @@ async function Members({ params }: { params: Promise<{ leagueId: string }> }) {
                     href={`/leagues/${leagueId}/players/${guest.id}`}
                     className="flex min-w-0 flex-1 items-center gap-3 hover:text-gold-bright"
                   >
-                    <Avatar name={guest.displayName} seed={guest.id} size={34} />
+                    <Avatar name={guest.displayName} seed={guest.id} size={36} />
                     <span className="truncate font-medium">{guest.displayName}</span>
                   </Link>
                   {ctx.isAdmin ? (

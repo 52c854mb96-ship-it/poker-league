@@ -11,7 +11,7 @@ import { formatMoney, parseAmount, toInputValue } from "@/lib/money";
 import { tournamentCost, tournamentPoints } from "@/lib/scoring";
 import { Avatar, Badge, Button, Card, Field, FormMessage, Input, inputClass } from "./ui";
 
-export type SheetPlayer = { id: string; name: string; isGuest: boolean };
+export type SheetPlayer = { id: string; name: string; isGuest: boolean; image?: string | null };
 
 export type SheetInitial = {
   gameId: string;
@@ -285,7 +285,7 @@ export function ScoresheetForm({
                 onClick={() => addPlayer(player)}
                 className="flex min-h-10 items-center gap-2 rounded-full border border-line-strong bg-raised py-1 pl-1.5 pr-3.5 text-sm font-medium transition-colors hover:border-gold/60 hover:text-gold-bright"
               >
-                <Avatar name={player.name} seed={player.id} size={26} />
+                <Avatar name={player.name} seed={player.id} image={player.image} size={26} />
                 {player.name}
                 {player.isGuest ? <span className="text-xs text-faint">guest</span> : null}
               </button>
@@ -340,7 +340,12 @@ export function ScoresheetForm({
                         {index + 1}
                       </span>
                     ) : (
-                      <Avatar name={row.name} seed={row.playerId ?? row.name} size={30} />
+                      <Avatar
+                        name={row.name}
+                        seed={row.playerId ?? row.name}
+                        image={players.find((p) => p.id === row.playerId)?.image}
+                        size={30}
+                      />
                     )}
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <span className="truncate font-medium">{row.name}</span>

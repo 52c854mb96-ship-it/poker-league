@@ -2,6 +2,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  customType,
   date,
   index,
   integer,
@@ -97,6 +98,27 @@ export const rateLimit = pgTable("rate_limit", {
 });
 
 /* -------------------------------------------------------------------------- */
+/* Pictures                                                                    */
+/* -------------------------------------------------------------------------- */
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
+
+/**
+ * Small pictures (profile and league pictures), resized in the browser before
+ * upload and stored in the database. Served from /api/images/[id].
+ */
+export const image = pgTable("image", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  data: bytea("data").notNull(),
+  contentType: text("content_type").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/* -------------------------------------------------------------------------- */
 /* Leagues                                                                     */
 /* -------------------------------------------------------------------------- */
 
@@ -106,6 +128,10 @@ export type SessionPolicy = "members" | "admins";
 export const league = pgTable("league", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
+  /** A short line shown under the name, e.g. "Thursdays at Jonas's". */
+  tagline: text("tagline"),
+  /** Path of the league picture, e.g. /api/images/<id>. */
+  image: text("image"),
   format: text("format").$type<LeagueFormat>().notNull(),
   /** ISO 4217 code. Display only: the platform never moves money. */
   currency: text("currency").notNull(),

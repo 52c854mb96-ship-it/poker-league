@@ -38,7 +38,7 @@ async function NewSession({ params }: { params: Promise<{ leagueId: string }> })
 
   const players = (await listPlayers(leagueId))
     .filter((p) => p.status === "active")
-    .map((p) => ({ id: p.id, name: p.displayName, isGuest: p.role === "guest" }));
+    .map((p) => ({ id: p.id, name: p.displayName, isGuest: p.role === "guest", image: p.image }));
 
   return (
     <ScoresheetForm

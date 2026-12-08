@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ProfilePictureForm } from "@/components/picture-uploader";
 import { DeleteAccountForm, NameForm, PasswordForm } from "@/components/profile-forms";
+import { SignOutButton } from "@/components/sign-out-button";
 import { PageSkeleton } from "@/components/skeletons";
-import { Avatar, Badge, Card, Money, PageTitle, SectionTitle } from "@/components/ui";
+import { Avatar, Badge, Card, LeagueEmblem, Money, PageTitle, SectionTitle } from "@/components/ui";
 import { listMembershipSummaries } from "@/lib/data/stats";
 import { requireUser } from "@/lib/session";
 
@@ -14,14 +16,17 @@ async function Profile() {
   const memberships = await listMembershipSummaries(user.id);
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex items-center gap-4">
-        <Avatar name={user.name} seed={user.id} size={56} />
+    <div className="rise flex flex-col gap-8">
+      <Card className="flex flex-col gap-4 p-5">
         <div className="min-w-0">
-          <p className="truncate text-xl font-semibold tracking-tight">{user.name}</p>
+          <p className="truncate font-display text-[24px] leading-tight">{user.name}</p>
           <p className="truncate text-sm text-muted">{user.email}</p>
         </div>
-      </div>
+        <ProfilePictureForm
+          hasPicture={Boolean(user.image)}
+          preview={<Avatar name={user.name} seed={user.id} image={user.image} size={72} />}
+        />
+      </Card>
 
       <section className="flex flex-col gap-3">
         <SectionTitle>Your leagues</SectionTitle>
@@ -33,6 +38,7 @@ async function Profile() {
               {memberships.map((m) => {
                 const row = (
                   <>
+                    <LeagueEmblem name={m.leagueName} image={m.leagueImage} size={36} />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="truncate font-medium">{m.leagueName}</span>
@@ -76,6 +82,14 @@ async function Profile() {
         </Card>
         <Card className="p-5">
           <PasswordForm />
+        </Card>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <SectionTitle>Sign out</SectionTitle>
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-[15px] text-muted">Signed in as {user.email}</p>
+          <SignOutButton />
         </Card>
       </section>
 

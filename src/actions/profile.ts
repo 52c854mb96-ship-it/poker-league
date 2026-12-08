@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/db";
-import { leaguePlayer } from "@/db/schema";
+import { leaguePlayer, user as userTable } from "@/db/schema";
+import { deleteImage, storeImage } from "@/lib/images";
 import { auth } from "@/lib/auth";
 import { getOptionalUser } from "@/lib/session";
 import { fail, firstIssue, NOT_SIGNED_IN, type ActionResult } from "./shared";
@@ -33,6 +34,29 @@ export async function updateDisplayName(
     .set({ displayName: parsed.data })
     .where(eq(leaguePlayer.userId, user.id));
 
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function updateProfilePicture(formData: FormData): Promise<ActionResult> {
+  const user = await getOptionalUser();
+  if (!user) return fail(NOT_SIGNED_IN);
+
+  const stored = await storeImage(db, formData.get("picture"));
+  if ("error" in stored) return fail(stored.error);
+
+  await db.update(userTable).set({ image: stored.url }).where(eq(userTable.id, user.id));
+  await deleteImage(db, user.image);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function removeProfilePicture(): Promise<ActionResult> {
+  const user = await getOptionalUser();
+  if (!user) return fail(NOT_SIGNED_IN);
+
+  await db.update(userTable).set({ image: null }).where(eq(userTable.id, user.id));
+  await deleteImage(db, user.image);
   revalidatePath("/", "layout");
   return { ok: true };
 }

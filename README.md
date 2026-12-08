@@ -11,7 +11,8 @@ The app keeps score only. It never accepts, holds or moves money.
 ## What it does
 
 - **Leagues**: create a private league for cash games or tournaments, pick a
-  display currency, invite friends with a link or an 8-character code.
+  display currency, invite friends with a link or an 8-character code. Give
+  it a picture and a tagline so it feels like your group's own.
 - **Seasons**: each league has many seasons with start and end dates. A season
   closes by itself after its end date and its final standings stay available.
 - **Shared scoresheet**: one sheet per game night. One person fills in the
@@ -21,7 +22,9 @@ The app keeps score only. It never accepts, holds or moves money.
   later move a guest's history to the member who signed up.
 - **Leaderboard**: cash leagues rank by net result; tournament leagues rank by
   points that scale with turnout (last place 1 point, one more per place, plus
-  2 for the winner; six players gives 8, 5, 4, 3, 2, 1).
+  2 for the winner; six players gives 8, 5, 4, 3, 2, 1). It shows who moved up
+  or down since the last session, the reigning champion, and where you stand.
+- **Profile pictures**: optional, shown on leaderboards and scoresheets.
 - **Player stats**: sessions, win rate, best and worst night, streak, and a
   chart of net profit over time.
 - **Activity feed**: every session, edit, join and season result.
@@ -160,8 +163,8 @@ tests/e2e/            Playwright
 
 ## Not in the MVP
 
-Planned for later: achievements, challenges and forfeits, profile photos,
-Google sign-in, custom date filters, and a decision on monetisation.
+Planned for later: achievements, challenges and forfeits, Google sign-in,
+custom date filters, and a decision on monetisation.
 
 The terms and privacy pages are plain-language drafts and have not been
 reviewed by a lawyer.

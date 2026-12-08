@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { league, leaguePlayer, season } from "@/db/schema";
 import { logActivity } from "@/lib/data/activity";
 import { isIsoDate, isValidTimeZone } from "@/lib/dates";
+import { deleteImage, storeImage } from "@/lib/images";
 import { generateInviteCode, normaliseInviteCode } from "@/lib/invite";
 import { CURRENCY_CODES } from "@/lib/money";
 import { getOptionalUser } from "@/lib/session";
@@ -39,11 +40,19 @@ const leagueName = z
   .min(2, "Give the league a name of at least 2 characters.")
   .max(50, "Keep the league name under 50 characters.");
 
+const tagline = z
+  .string()
+  .trim()
+  .max(80, "Keep the tagline under 80 characters.")
+  .optional()
+  .transform((value) => value || null);
+
 const isoDate = z.string().refine(isIsoDate, "Enter a valid date.");
 
 const createSchema = z
   .object({
     name: leagueName,
+    tagline,
     format: z.enum(["cash", "tournament"], "Choose cash games or tournaments."),
     currency: z.string().refine((c) => CURRENCY_CODES.includes(c), "Choose a currency."),
     timezone: z.string().refine(isValidTimeZone).catch("UTC"),
@@ -74,6 +83,7 @@ export async function createLeague(
       .insert(league)
       .values({
         name: input.name,
+        tagline: input.tagline,
         format: input.format,
         currency: input.currency,
         timezone: input.timezone,
@@ -156,6 +166,7 @@ export async function joinLeague(
 const settingsSchema = z.object({
   leagueId: z.string(),
   name: leagueName,
+  tagline,
   currency: z.string().refine((c) => CURRENCY_CODES.includes(c), "Choose a currency."),
   sessionPolicy: z.enum(["members", "admins"]),
 });
@@ -176,6 +187,7 @@ export async function updateLeagueSettings(
     .update(league)
     .set({
       name: input.name,
+      tagline: input.tagline,
       currency: input.currency,
       sessionPolicy: input.sessionPolicy,
     })
@@ -221,8 +233,36 @@ export async function deleteLeague(
   }
 
   await db.delete(league).where(eq(league.id, ctx.league.id));
+  await deleteImage(db, ctx.league.image);
   revalidatePath("/leagues");
   redirect("/leagues");
+}
+
+export async function updateLeaguePicture(formData: FormData): Promise<ActionResult> {
+  const ctx = await getActionContext(String(formData.get("leagueId") ?? ""));
+  if (typeof ctx === "string") return fail(ctx);
+  if (!ctx.isAdmin) return fail(ADMIN_ONLY);
+
+  const stored = await storeImage(db, formData.get("picture"));
+  if ("error" in stored) return fail(stored.error);
+
+  await db.update(league).set({ image: stored.url }).where(eq(league.id, ctx.league.id));
+  await deleteImage(db, ctx.league.image);
+  revalidatePath(`/leagues/${ctx.league.id}`, "layout");
+  revalidatePath("/leagues");
+  return { ok: true };
+}
+
+export async function removeLeaguePicture(leagueId: string): Promise<ActionResult> {
+  const ctx = await getActionContext(leagueId);
+  if (typeof ctx === "string") return fail(ctx);
+  if (!ctx.isAdmin) return fail(ADMIN_ONLY);
+
+  await db.update(league).set({ image: null }).where(eq(league.id, ctx.league.id));
+  await deleteImage(db, ctx.league.image);
+  revalidatePath(`/leagues/${ctx.league.id}`, "layout");
+  revalidatePath("/leagues");
+  return { ok: true };
 }
 
 export async function leaveLeague(leagueId: string): Promise<ActionResult> {
@@ -244,6 +284,7 @@ export async function leaveLeague(leagueId: string): Promise<ActionResult> {
   if (others.length === 0) {
     // Nobody would be able to open the league again, so it goes too.
     await db.delete(league).where(eq(league.id, ctx.league.id));
+    await deleteImage(db, ctx.league.image);
   } else {
     if (ctx.isAdmin && !others.some((p) => p.role === "admin")) {
       return fail("You are the only admin. Make another member an admin before leaving.");

@@ -35,7 +35,7 @@ async function EditSession({
   const onSheet = new Set(game.lines.map((l) => l.playerId));
   const players = (await listPlayers(leagueId))
     .filter((p) => p.status === "active" || onSheet.has(p.id))
-    .map((p) => ({ id: p.id, name: p.displayName, isGuest: p.role === "guest" }));
+    .map((p) => ({ id: p.id, name: p.displayName, isGuest: p.role === "guest", image: p.image }));
 
   return (
     <ScoresheetForm

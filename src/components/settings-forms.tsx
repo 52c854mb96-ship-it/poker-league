@@ -11,11 +11,13 @@ import { Field, FormMessage, Input, Select } from "./ui";
 export function LeagueSettingsForm({
   leagueId,
   name,
+  tagline,
   currency,
   sessionPolicy,
 }: {
   leagueId: string;
   name: string;
+  tagline: string | null;
   currency: string;
   sessionPolicy: SessionPolicy;
 }) {
@@ -23,15 +25,28 @@ export function LeagueSettingsForm({
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="leagueId" value={leagueId} />
-      <Field label="League name" htmlFor="name">
-        <Input id="name" name="name" defaultValue={name} maxLength={50} required />
+      <Field label="League name" htmlFor="settings-league-name">
+        <Input id="settings-league-name" name="name" defaultValue={name} maxLength={50} required />
+      </Field>
+      <Field
+        label="Tagline (optional)"
+        htmlFor="settings-tagline"
+        hint="One line under the league name. An inside joke works well."
+      >
+        <Input
+          id="settings-tagline"
+          name="tagline"
+          defaultValue={tagline ?? ""}
+          maxLength={80}
+          placeholder="Thursdays at Jonas’s. Bring snacks."
+        />
       </Field>
       <Field
         label="Currency"
-        htmlFor="currency"
+        htmlFor="settings-currency"
         hint="Changes how amounts are displayed. Recorded numbers are not converted."
       >
-        <Select id="currency" name="currency" defaultValue={currency}>
+        <Select id="settings-currency" name="currency" defaultValue={currency}>
           {CURRENCIES.map(([code, label]) => (
             <option key={code} value={code}>
               {code} · {label}

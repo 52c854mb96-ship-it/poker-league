@@ -79,3 +79,12 @@ describe("assignRanks", () => {
     expect(ranked.map((r) => r.rank)).toEqual([1, 2, 2, 4]);
   });
 });
+
+describe("ordinal", () => {
+  it("adds the right English suffix", async () => {
+    const { ordinal } = await import("@/lib/scoring");
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(ordinal)).toEqual([
+      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "101st", "111th",
+    ]);
+  });
+});

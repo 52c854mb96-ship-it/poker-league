@@ -50,7 +50,7 @@ export default function LandingPage() {
       <section className="grid items-center gap-10 pb-16 pt-10 md:grid-cols-[1.1fr_1fr] md:pt-20">
         <div>
           <Badge tone="gold">Free while in beta</Badge>
-          <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
+          <h1 className="mt-5 font-display text-[42px] leading-[1.05] sm:text-[56px]">
             {APP_TAGLINE}
           </h1>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
@@ -68,10 +68,10 @@ export default function LandingPage() {
         <Card className="overflow-hidden shadow-2xl shadow-black/50" aria-hidden>
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <div>
-              <p className="font-semibold">Thursday Night Poker</p>
+              <p className="font-display text-[19px] leading-snug">Thursday Night Poker</p>
               <p className="text-[13px] text-muted">Spring season · 10 sessions</p>
             </div>
-            <Badge tone="felt">Live</Badge>
+            <Badge tone="felt">18 days left</Badge>
           </div>
           <ol>
             {SAMPLE.map((row, index) => (
@@ -79,13 +79,13 @@ export default function LandingPage() {
                 key={row.name}
                 className={cn(
                   "flex items-center gap-3 border-b border-line px-5 py-3 last:border-b-0",
-                  index === 0 && "bg-gold/[0.06]",
+                  index === 0 && "leader-row",
                 )}
               >
                 <span
                   className={cn(
-                    "tabular w-5 text-sm font-semibold",
-                    index === 0 ? "text-gold" : "text-faint",
+                    "tabular flex size-7 items-center justify-center rounded-full text-sm font-semibold",
+                    index === 0 ? "btn-primary text-ink" : "text-faint",
                   )}
                 >
                   {index + 1}
@@ -110,7 +110,7 @@ export default function LandingPage() {
       </section>
 
       <section className="border-t border-line py-14">
-        <h2 className="text-2xl font-semibold tracking-tight">Playing in three steps</h2>
+        <h2 className="font-display text-[28px] leading-tight">Playing in three steps</h2>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {STEPS.map((step, index) => (
             <li key={step.title}>
@@ -127,7 +127,7 @@ export default function LandingPage() {
       </section>
 
       <section className="border-t border-line py-14">
-        <h2 className="text-2xl font-semibold tracking-tight">Built for the home game</h2>
+        <h2 className="font-display text-[28px] leading-tight">Built for the home game</h2>
         <div className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
           {FEATURES.map((feature) => (
             <div key={feature.title}>
@@ -138,7 +138,7 @@ export default function LandingPage() {
         </div>
         <div className="mt-12 flex flex-col items-start gap-4 rounded-card border border-felt bg-felt/25 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-lg font-semibold">Ready for your next game night?</p>
+            <p className="font-display text-[22px]">Ready for your next game night?</p>
             <p className="mt-1 text-[15px] text-muted">
               Set up the league now and log the first session tonight.
             </p>

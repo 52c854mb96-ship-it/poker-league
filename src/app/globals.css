@@ -7,6 +7,7 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
   --color-ink: #070b09;
   --color-surface: #0e1512;
@@ -38,13 +39,69 @@ html {
 
 body {
   background:
-    radial-gradient(1200px 520px at 50% -180px, rgb(23 74 53 / 0.38), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(1100px 480px at 50% -160px, rgb(23 74 53 / 0.42), transparent 70%),
     var(--color-ink);
-  background-repeat: no-repeat;
+  background-repeat: repeat, no-repeat, no-repeat;
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Headlines: the serif reads best a little tighter and at a medium weight. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  font-optical-sizing: auto;
+}
+
+/* Cards catch a little light on their top edge, like a raised table rail. */
+.card {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.035),
+    0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--color-gold-bright), var(--color-gold));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 6px 16px -8px rgb(217 182 92 / 0.55);
+}
+.btn-primary:hover {
+  background: linear-gradient(180deg, #f0d48b, var(--color-gold-bright));
+}
+
+/* Stand-in league crest: felt with a gold rim. */
+.emblem {
+  background:
+    radial-gradient(120% 120% at 30% 20%, rgb(47 154 108 / 0.55), transparent 60%),
+    var(--color-felt);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(217 182 92 / 0.55),
+    inset 0 0 0 4px rgb(7 11 9 / 0.35);
+}
+
+/* Content settles into place instead of popping in. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.rise {
+  animation: rise 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.rise-list > * {
+  animation: rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.rise-list > :nth-child(2) { animation-delay: 30ms; }
+.rise-list > :nth-child(3) { animation-delay: 60ms; }
+.rise-list > :nth-child(4) { animation-delay: 90ms; }
+.rise-list > :nth-child(5) { animation-delay: 120ms; }
+.rise-list > :nth-child(n + 6) { animation-delay: 150ms; }
 
 /* Fixed-width digits so leaderboard columns line up. */
 .tabular {
@@ -101,11 +158,32 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton {
+  .skeleton,
+  .rise,
+  .rise-list > * {
     animation: none;
   }
   * {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Leave room for the phone navigation bar so it never covers the footer. */
+@media (max-width: 639px) {
+  body:has([data-bottom-nav]) {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* First place on the leaderboard: a warm light from the left. */
+.leader-row {
+  background:
+    radial-gradient(90% 160% at 0% 50%, rgb(217 182 92 / 0.13), transparent 70%),
+    rgb(217 182 92 / 0.03);
+}
+.leader-row:hover {
+  background:
+    radial-gradient(90% 160% at 0% 50%, rgb(217 182 92 / 0.18), transparent 70%),
+    rgb(217 182 92 / 0.05);
 }

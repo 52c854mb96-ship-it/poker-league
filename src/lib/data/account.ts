@@ -1,7 +1,8 @@
 import "server-only";
 import { and, asc, eq, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { league, leaguePlayer } from "@/db/schema";
+import { league, leaguePlayer, user } from "@/db/schema";
+import { deleteImage } from "@/lib/images";
 import { logActivity } from "./activity";
 
 export const DELETED_PLAYER_NAME = "Deleted player";
@@ -13,6 +14,9 @@ export const DELETED_PLAYER_NAME = "Deleted player";
  */
 export async function handleAccountDeletion(userId: string): Promise<void> {
   await db.transaction(async (tx) => {
+    const [account] = await tx.select({ image: user.image }).from(user).where(eq(user.id, userId));
+    await deleteImage(tx, account?.image);
+
     const memberships = await tx
       .select()
       .from(leaguePlayer)
@@ -33,7 +37,11 @@ export async function handleAccountDeletion(userId: string): Promise<void> {
         .orderBy(asc(leaguePlayer.joinedAt));
 
       if (membership.status === "active" && others.length === 0) {
-        await tx.delete(league).where(eq(league.id, membership.leagueId));
+        const [solo] = await tx
+          .delete(league)
+          .where(eq(league.id, membership.leagueId))
+          .returning({ image: league.image });
+        await deleteImage(tx, solo?.image);
         continue;
       }
 

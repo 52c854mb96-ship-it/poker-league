@@ -16,12 +16,13 @@ Browser ──> Next.js (pages, server actions, /api/auth) ──> PostgreSQL
 | Table | Holds |
 |---|---|
 | `user`, `session`, `account`, `verification`, `rate_limit` | Accounts and sign-in, managed by Better Auth |
-| `league` | Name, format (cash or tournament), currency, time zone, invite code |
+| `league` | Name, tagline, picture, format (cash or tournament), currency, time zone, invite code |
 | `league_player` | A person's identity inside one league |
 | `season` | Name, start date, end date |
 | `game` | One game night: the scoresheet |
 | `game_result` | One player's line on a scoresheet |
 | `activity` | The league's feed |
+| `image` | Profile and league pictures (bytes and content type) |
 
 ### Why results point at `league_player`, not `user`
 
@@ -82,6 +83,29 @@ redirects visitors without a session cookie; it is a convenience, not a guard.
 The app uses Next.js Cache Components. Each page is a static shell that
 streams its signed-in content inside a `<Suspense>` boundary. Nothing
 user-specific is cached on the server.
+
+## Pictures
+
+Profile and league pictures are cropped to a square and shrunk to 384 px in
+the browser, so an upload is a few tens of kilobytes whatever the camera
+produced. The server accepts JPEG, PNG or WebP up to 400 KB and decides the
+type from the file's first bytes, not its name. Pictures live in the `image`
+table and are served by `/api/images/[id]`. A picture never changes once
+stored (a new upload gets a new random id and the old row is deleted), so the
+route tells browsers to cache it for good. `user.image` and `league.image`
+hold the picture's path.
+
+Storing pictures in PostgreSQL keeps the app to one service and one backup.
+If the table ever grows past a few gigabytes, move the bytes to object
+storage and keep the same route.
+
+## Navigating after sign-in
+
+Signing in, signing up, signing out and deleting an account end with a full
+page load rather than a client-side navigation, so no page rendered for the
+previous identity stays in the browser. A new account is only ever sent to an
+invite, the new-league form or the welcome screen. Opening a league you are
+not a member of redirects to your leagues with an explanation.
 
 ## Sign-in
 

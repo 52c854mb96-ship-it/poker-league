@@ -1,10 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useActionState, useState, type FormEvent } from "react";
 import { updateDisplayName } from "@/actions/profile";
 import { authClient } from "@/lib/auth-client";
-import { describeAuthError } from "./auth-forms";
+import { describeAuthError, leaveFor } from "./auth-forms";
 import { SubmitButton } from "./submit-button";
 import { Button, Field, FormMessage, Input } from "./ui";
 
@@ -12,8 +11,8 @@ export function NameForm({ name }: { name: string }) {
   const [state, action] = useActionState(updateDisplayName, null);
   return (
     <form action={action} className="flex flex-col gap-3">
-      <Field label="Display name" htmlFor="name" hint="Shown on every leaderboard you are on.">
-        <Input id="name" name="name" defaultValue={name} maxLength={40} required />
+      <Field label="Display name" htmlFor="profile-name" hint="Shown on every leaderboard you are on.">
+        <Input id="profile-name" name="name" defaultValue={name} maxLength={40} required />
       </Field>
       {state ? (
         state.ok ? (
@@ -57,12 +56,12 @@ export function PasswordForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
-      <Field label="Current password" htmlFor="current">
-        <Input id="current" name="current" type="password" autoComplete="current-password" required />
+      <Field label="Current password" htmlFor="profile-current-password">
+        <Input id="profile-current-password" name="current" type="password" autoComplete="current-password" required />
       </Field>
-      <Field label="New password" htmlFor="next" hint="At least 8 characters. Other devices are signed out.">
+      <Field label="New password" htmlFor="profile-new-password" hint="At least 8 characters. Other devices are signed out.">
         <Input
-          id="next"
+          id="profile-new-password"
           name="next"
           type="password"
           autoComplete="new-password"
@@ -81,7 +80,6 @@ export function PasswordForm() {
 }
 
 export function DeleteAccountForm() {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -96,8 +94,7 @@ export function DeleteAccountForm() {
       setPending(false);
       return;
     }
-    router.replace("/");
-    router.refresh();
+    leaveFor("/");
   }
 
   return (

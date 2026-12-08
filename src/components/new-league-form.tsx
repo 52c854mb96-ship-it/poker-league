@@ -61,14 +61,27 @@ export function NewLeagueForm({ startsOn, endsOn }: { startsOn: string; endsOn: 
 
   return (
     <form action={action} className="flex flex-col gap-6">
-      <Field label="League name" htmlFor="name">
+      <Field label="League name" htmlFor="new-league-name">
         <Input
-          id="name"
+          id="new-league-name"
           name="name"
           placeholder="Thursday Night Poker"
           maxLength={50}
           required
           autoFocus
+        />
+      </Field>
+
+      <Field
+        label="Tagline (optional)"
+        htmlFor="new-league-tagline"
+        hint="One line under the league name. You can add a picture afterwards."
+      >
+        <Input
+          id="new-league-tagline"
+          name="tagline"
+          placeholder="Thursdays at Jonas’s. Bring snacks."
+          maxLength={80}
         />
       </Field>
 
@@ -106,7 +119,7 @@ export function NewLeagueForm({ startsOn, endsOn }: { startsOn: string; endsOn: 
 
       <Field
         label="Currency"
-        htmlFor="currency"
+        htmlFor="new-league-currency"
         hint={
           format === "cash"
             ? "Used to display wins and losses. No money is handled here."
@@ -114,7 +127,7 @@ export function NewLeagueForm({ startsOn, endsOn }: { startsOn: string; endsOn: 
         }
       >
         <Select
-          id="currency"
+          id="new-league-currency"
           name="currency"
           value={currency}
           onChange={(event) => setCurrency(event.target.value)}

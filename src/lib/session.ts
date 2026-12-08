@@ -4,14 +4,14 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 
-export type CurrentUser = { id: string; name: string; email: string };
+export type CurrentUser = { id: string; name: string; email: string; image: string | null };
 
 /** The signed-in user, or null. Deduplicated within one request. */
 export const getOptionalUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
-  const { id, name, email } = session.user;
-  return { id, name, email };
+  const { id, name, email, image } = session.user;
+  return { id, name, email, image: image ?? null };
 });
 
 /** The signed-in user. Sends visitors to the sign-in page. */

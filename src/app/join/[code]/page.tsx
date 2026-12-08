@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { and, eq } from "drizzle-orm";
 import { JoinForm } from "@/components/join-form";
 import { SiteFooter } from "@/components/site-footer";
-import { Badge, Card, LinkButton, LogoMark } from "@/components/ui";
+import { Badge, Card, LeagueEmblem, LinkButton, LogoMark } from "@/components/ui";
 import { db } from "@/db";
 import { leaguePlayer } from "@/db/schema";
 import { APP_NAME } from "@/lib/brand";
@@ -22,7 +22,7 @@ async function Invite({ params }: { params: Promise<{ code: string }> }) {
   if (!league) {
     return (
       <Card className="flex flex-col gap-4 p-6">
-        <h1 className="text-xl font-semibold">This invite does not work</h1>
+        <h1 className="font-display text-[24px] leading-tight">This invite does not work</h1>
         <p className="text-[15px] leading-snug text-muted">
           The code may have been mistyped, or the league admin replaced it with a
           new one. Ask them for the current link.
@@ -46,8 +46,10 @@ async function Invite({ params }: { params: Promise<{ code: string }> }) {
   return (
     <Card className="flex flex-col gap-5 p-6">
       <div>
-        <p className="text-sm text-muted">You are invited to join</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{league.name}</h1>
+        <LeagueEmblem name={league.name} image={league.image} size={64} />
+        <p className="mt-4 text-sm text-muted">You are invited to join</p>
+        <h1 className="mt-0.5 font-display text-[28px] leading-tight">{league.name}</h1>
+        {league.tagline ? <p className="mt-1 text-[15px] text-muted">{league.tagline}</p> : null}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
           <Badge tone={league.format === "cash" ? "felt" : "gold"}>
             {league.format === "cash" ? "Cash games" : "Tournaments"}

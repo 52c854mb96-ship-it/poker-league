@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { and, asc, desc, eq, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { game, league, leaguePlayer, season } from "@/db/schema";
+import { game, league, leaguePlayer, season, user as userTable } from "@/db/schema";
 import { seasonPhase, todayIn } from "@/lib/dates";
 import { requireUser, type CurrentUser } from "@/lib/session";
 import { logActivity } from "./activity";
@@ -11,6 +11,7 @@ import { getLeaderboard } from "./leaderboard";
 
 export type League = typeof league.$inferSelect;
 export type Player = typeof leaguePlayer.$inferSelect;
+export type PlayerWithImage = Player & { image: string | null };
 export type Season = typeof season.$inferSelect;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -100,7 +101,7 @@ async function closeEndedSeasons(current: League, today: string): Promise<void> 
  */
 export const getLeagueContext = cache(async (leagueId: string): Promise<LeagueContext> => {
   const user = await requireUser(`/leagues/${leagueId}`);
-  if (!isUuid(leagueId)) notFound();
+  if (!isUuid(leagueId)) redirect("/leagues?missing=1");
 
   const [row] = await db
     .select({ league, me: leaguePlayer })
@@ -113,7 +114,9 @@ export const getLeagueContext = cache(async (leagueId: string): Promise<LeagueCo
         eq(leaguePlayer.status, "active"),
       ),
     );
-  if (!row) notFound();
+  // Not a member (or the league is gone): send them somewhere useful rather
+  // than to a dead end.
+  if (!row) redirect("/leagues?missing=1");
 
   const today = todayIn(row.league.timezone);
   await closeEndedSeasons(row.league, today);
@@ -135,17 +138,21 @@ export const getLeagueContext = cache(async (leagueId: string): Promise<LeagueCo
   };
 });
 
-export async function listPlayers(leagueId: string): Promise<Player[]> {
-  return db
-    .select()
+export async function listPlayers(leagueId: string): Promise<PlayerWithImage[]> {
+  const rows = await db
+    .select({ player: leaguePlayer, image: userTable.image })
     .from(leaguePlayer)
+    .leftJoin(userTable, eq(leaguePlayer.userId, userTable.id))
     .where(eq(leaguePlayer.leagueId, leagueId))
     .orderBy(asc(sql`lower(${leaguePlayer.displayName})`));
+  return rows.map((row) => ({ ...row.player, image: row.image }));
 }
 
 export type MyLeague = {
   id: string;
   name: string;
+  tagline: string | null;
+  image: string | null;
   format: League["format"];
   role: Player["role"];
   members: number;
@@ -158,6 +165,8 @@ export async function listMyLeagues(userId: string): Promise<MyLeague[]> {
     .select({
       id: league.id,
       name: league.name,
+      tagline: league.tagline,
+      image: league.image,
       format: league.format,
       role: leaguePlayer.role,
       members: sql<number>`(
@@ -184,6 +193,8 @@ export async function getLeagueByInviteCode(code: string) {
     .select({
       id: league.id,
       name: league.name,
+      tagline: league.tagline,
+      image: league.image,
       format: league.format,
       members: sql<number>`(
         select count(*)::int from ${leaguePlayer} lp

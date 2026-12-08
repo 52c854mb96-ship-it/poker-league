@@ -1,13 +1,15 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db, type Db, type Tx } from "@/db";
-import { game, gameResult, leaguePlayer, type LeagueFormat } from "@/db/schema";
+import { game, gameResult, leaguePlayer, user, type LeagueFormat } from "@/db/schema";
+import { seasonPhase } from "@/lib/dates";
 import { assignRanks } from "@/lib/scoring";
 
 export type LeaderboardRow = {
   rank: number;
   playerId: string;
   name: string;
+  image: string | null;
   isGuest: boolean;
   games: number;
   net: number;
@@ -22,13 +24,20 @@ export type LeaderboardRow = {
  * Only finalised scoresheets count.
  */
 export async function getLeaderboard(
-  params: { leagueId: string; format: LeagueFormat; seasonId?: string | null },
+  params: {
+    leagueId: string;
+    format: LeagueFormat;
+    seasonId?: string | null;
+    /** Leave one session out, to see the table as it stood before it. */
+    excludeGameId?: string | null;
+  },
   executor: Db | Tx = db,
 ): Promise<LeaderboardRow[]> {
   const rows = await executor
     .select({
       playerId: leaguePlayer.id,
       name: leaguePlayer.displayName,
+      image: user.image,
       role: leaguePlayer.role,
       games: sql<number>`count(*)::int`,
       net: sql<number>`coalesce(sum(${gameResult.net}), 0)::int`,
@@ -44,14 +53,16 @@ export async function getLeaderboard(
     .from(gameResult)
     .innerJoin(game, eq(gameResult.gameId, game.id))
     .innerJoin(leaguePlayer, eq(gameResult.playerId, leaguePlayer.id))
+    .leftJoin(user, eq(leaguePlayer.userId, user.id))
     .where(
       and(
         eq(game.leagueId, params.leagueId),
         eq(game.status, "final"),
         params.seasonId ? eq(game.seasonId, params.seasonId) : undefined,
+        params.excludeGameId ? ne(game.id, params.excludeGameId) : undefined,
       ),
     )
-    .groupBy(leaguePlayer.id, leaguePlayer.displayName, leaguePlayer.role);
+    .groupBy(leaguePlayer.id, leaguePlayer.displayName, leaguePlayer.role, user.image);
 
   const score = (row: (typeof rows)[number]) =>
     params.format === "tournament" ? row.points : row.net;
@@ -69,4 +80,56 @@ export async function getLeaderboard(
     ...row,
     isGuest: role === "guest",
   }));
+}
+
+/**
+ * How many places each player moved because of the most recent session.
+ * Positive means up. Players who were not on the table before are "new".
+ * Returns null when there is no earlier table to compare with.
+ */
+export async function getRankMovement(
+  params: { leagueId: string; format: LeagueFormat; seasonId?: string | null },
+  current: LeaderboardRow[],
+): Promise<Map<string, number | "new"> | null> {
+  const latest = await db
+    .select({ id: game.id })
+    .from(game)
+    .where(
+      and(
+        eq(game.leagueId, params.leagueId),
+        eq(game.status, "final"),
+        params.seasonId ? eq(game.seasonId, params.seasonId) : undefined,
+      ),
+    )
+    .orderBy(desc(game.playedOn), desc(game.createdAt))
+    .limit(2);
+  if (latest.length < 2) return null;
+
+  const before = await getLeaderboard({ ...params, excludeGameId: latest[0].id });
+  const previousRank = new Map(before.map((row) => [row.playerId, row.rank]));
+  return new Map(
+    current.map((row) => {
+      const previous = previousRank.get(row.playerId);
+      return [row.playerId, previous === undefined ? "new" : previous - row.rank];
+    }),
+  );
+}
+
+/** The winner of the most recently finished season, if there is one. */
+export async function getReigningChampion(params: {
+  leagueId: string;
+  format: LeagueFormat;
+  seasons: { id: string; name: string; startsOn: string; endsOn: string }[];
+  today: string;
+}): Promise<{ playerId: string; seasonName: string } | null> {
+  const finished = params.seasons
+    .filter((s) => seasonPhase(s, params.today) === "ended")
+    .sort((a, b) => b.endsOn.localeCompare(a.endsOn))[0];
+  if (!finished) return null;
+  const [top] = await getLeaderboard({
+    leagueId: params.leagueId,
+    format: params.format,
+    seasonId: finished.id,
+  });
+  return top ? { playerId: top.playerId, seasonName: finished.name } : null;
 }

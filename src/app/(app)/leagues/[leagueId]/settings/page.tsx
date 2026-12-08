@@ -6,7 +6,8 @@ import {
   RegenerateInviteButton,
 } from "@/components/settings-forms";
 import { PageSkeleton } from "@/components/skeletons";
-import { Card, EmptyState, SectionTitle } from "@/components/ui";
+import { LeaguePictureForm } from "@/components/picture-uploader";
+import { Card, EmptyState, LeagueEmblem, SectionTitle } from "@/components/ui";
 import { getLeagueContext } from "@/lib/data/leagues";
 import { displayInviteCode } from "@/lib/invite";
 
@@ -21,13 +22,21 @@ async function Settings({ params }: { params: Promise<{ leagueId: string }> }) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="rise flex flex-col gap-8">
       <section className="flex flex-col gap-3">
         <SectionTitle>League</SectionTitle>
+        <Card className="p-5">
+          <LeaguePictureForm
+            leagueId={leagueId}
+            hasPicture={Boolean(ctx.league.image)}
+            preview={<LeagueEmblem name={ctx.league.name} image={ctx.league.image} size={72} />}
+          />
+        </Card>
         <Card className="p-5">
           <LeagueSettingsForm
             leagueId={leagueId}
             name={ctx.league.name}
+            tagline={ctx.league.tagline}
             currency={ctx.league.currency}
             sessionPolicy={ctx.league.sessionPolicy}
           />

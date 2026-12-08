@@ -8,12 +8,13 @@ import { PageSkeleton } from "@/components/skeletons";
 import { TrendChart, type TrendPoint } from "@/components/trend-chart";
 import { Avatar, Badge, Card, EmptyState, Money, SectionTitle, Stat } from "@/components/ui";
 import { db } from "@/db";
-import { leaguePlayer } from "@/db/schema";
+import { leaguePlayer, user } from "@/db/schema";
 import { getLeaderboard } from "@/lib/data/leaderboard";
 import { getLeagueContext, isUuid } from "@/lib/data/leagues";
 import { getPlayerStats, type PlayerNight } from "@/lib/data/stats";
 import { formatDate } from "@/lib/dates";
 import { formatMoney, fractionDigits } from "@/lib/money";
+import { ordinal } from "@/lib/scoring";
 
 export const metadata: Metadata = { title: "Player stats" };
 
@@ -60,11 +61,13 @@ async function PlayerStats({
   const ctx = await getLeagueContext(leagueId);
   if (!isUuid(playerId)) notFound();
 
-  const [player] = await db
-    .select()
+  const [found] = await db
+    .select({ player: leaguePlayer, image: user.image })
     .from(leaguePlayer)
+    .leftJoin(user, eq(leaguePlayer.userId, user.id))
     .where(and(eq(leaguePlayer.id, playerId), eq(leaguePlayer.leagueId, leagueId)));
-  if (!player) notFound();
+  if (!found) notFound();
+  const { player, image } = found;
 
   const selected = resolveSeason(ctx, (await searchParams).season);
   const { format, currency } = ctx.league;
@@ -80,19 +83,19 @@ async function PlayerStats({
   const base = `/leagues/${leagueId}`;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="rise flex flex-col gap-6">
       <div className="flex items-center gap-4">
-        <Avatar name={player.displayName} seed={player.id} size={56} />
+        <Avatar name={player.displayName} seed={player.id} image={image} size={64} />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="truncate text-xl font-semibold tracking-tight">{player.displayName}</h2>
+            <h2 className="truncate font-display text-[24px] leading-tight">{player.displayName}</h2>
             {player.role === "guest" ? <Badge>Guest</Badge> : null}
             {player.role === "admin" ? <Badge tone="gold">Admin</Badge> : null}
             {player.status !== "active" && player.role !== "guest" ? <Badge>Former member</Badge> : null}
           </div>
           <p className="mt-0.5 text-sm text-muted">
             {rank
-              ? `Ranked ${rank} of ${standings.length} · ${selected.season?.name ?? "all time"}`
+              ? `${ordinal(rank)} of ${standings.length} · ${selected.season?.name ?? "all time"}`
               : `No results · ${selected.season?.name ?? "all time"}`}
           </p>
         </div>

@@ -115,7 +115,7 @@ test.describe("cash league", () => {
   test("player stats show totals and a profit chart", async () => {
     await alice.goto(`/leagues/${leagueId}`);
     await alice.locator("ol > li a", { hasText: "Alice" }).click();
-    await expect(alice.getByText("Ranked 1 of 3")).toBeVisible();
+    await expect(alice.getByText("1st of 3")).toBeVisible();
     await expect(alice.getByText("Net profit over time")).toBeVisible();
     await expect(alice.locator(".recharts-area-curve")).toBeVisible();
   });
@@ -197,7 +197,8 @@ test.describe("cash league", () => {
     await signUp(mallory, "Mallory");
     await expect(mallory).toHaveURL(/\/leagues$/);
     await mallory.goto(`/leagues/${leagueId}`);
-    await expect(mallory.getByText("Nothing at this address")).toBeVisible();
+    await expect(mallory).toHaveURL(/\/leagues\?missing=1$/);
+    await expect(mallory.getByText("That league is not available")).toBeVisible();
     await expect(mallory.getByText("Thursday Night")).toHaveCount(0);
   });
 

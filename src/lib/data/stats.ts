@@ -109,6 +109,7 @@ export function summarise(nights: PlayerNight[], format: LeagueFormat): PlayerSt
 export type MembershipSummary = {
   leagueId: string;
   leagueName: string;
+  leagueImage: string | null;
   format: LeagueFormat;
   currency: string;
   playerId: string;
@@ -124,6 +125,7 @@ export async function listMembershipSummaries(userId: string): Promise<Membershi
     .select({
       leagueId: league.id,
       leagueName: league.name,
+      leagueImage: league.image,
       format: league.format,
       currency: league.currency,
       playerId: leaguePlayer.id,
