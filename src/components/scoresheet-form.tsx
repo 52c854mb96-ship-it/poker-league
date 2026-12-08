@@ -39,6 +39,8 @@ type Row = {
   rebuys: number;
 };
 
+const pointsLabel = (points: number) => `${points} pt${points === 1 ? "" : "s"}`;
+
 let keyCounter = 0;
 const nextKey = () => `row-${++keyCounter}`;
 
@@ -340,14 +342,14 @@ export function ScoresheetForm({
                     ) : (
                       <Avatar name={row.name} seed={row.playerId ?? row.name} size={30} />
                     )}
-                    <span className="min-w-0 flex-1 truncate font-medium">
-                      {row.name}
-                      {row.isGuest ? <Badge className="ml-2 align-middle">Guest</Badge> : null}
+                    <span className="flex min-w-0 flex-1 items-center gap-2">
+                      <span className="truncate font-medium">{row.name}</span>
+                      {row.isGuest ? <Badge className="shrink-0">Guest</Badge> : null}
                     </span>
                     {isTournament ? (
                       <>
                         <span className="tabular mr-1 text-sm text-muted">
-                          {tournamentPoints(index + 1, rows.length)} pts
+                          {pointsLabel(tournamentPoints(index + 1, rows.length))}
                         </span>
                         <IconButton
                           label={`Move ${row.name} up`}

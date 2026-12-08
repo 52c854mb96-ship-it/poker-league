@@ -203,7 +203,7 @@ async function PlayerStats({
                         </span>
                       ) : null}
                       {isTournament ? (
-                        <span className="tabular w-14 text-right font-semibold">{night.points} pts</span>
+                        <span className="tabular w-14 text-right font-semibold">{night.points} pt{night.points === 1 ? "" : "s"}</span>
                       ) : null}
                     </Link>
                   </li>

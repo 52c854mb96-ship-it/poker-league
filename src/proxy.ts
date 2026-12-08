@@ -10,10 +10,11 @@ export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (pathname === "/") {
-    // Background prefetches of the home link must get the home page itself;
-    // redirecting them makes the router ask /leagues for the wrong page.
-    if (request.headers.has("next-router-prefetch")) return NextResponse.next();
-    return hasSessionCookie
+    // Only a real page load is redirected. The router's background fetches
+    // for the home link must get the home page, or it asks /leagues for the
+    // wrong page. The browser sets this header itself.
+    const isPageLoad = request.headers.get("sec-fetch-dest") === "document";
+    return hasSessionCookie && isPageLoad
       ? NextResponse.redirect(new URL("/leagues", request.url))
       : NextResponse.next();
   }
