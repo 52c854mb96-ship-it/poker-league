@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:e2e": "NEXT_PUBLIC_OPTIONAL_COOKIES=ads next build",
     "start": "node --env-file-if-exists=.env scripts/migrate.mjs && next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

@@ -29,6 +29,11 @@ The app keeps score only. It never accepts, holds or moves money.
   chart of net profit over time.
 - **Activity feed**: every session, edit, join and season result.
 - **Accounts**: email and password, password reset, account deletion.
+- **Public guides and tools**: articles on running a home league and three
+  calculators (prize payouts, cash-game settle-up, league points), open to
+  anyone without an account, with a sitemap for search engines.
+- **Cookie consent**: a banner that only appears when the site has optional
+  cookies to ask about. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
 
 ## Stack
 
@@ -81,7 +86,15 @@ instead of being emailed.
 | `BETTER_AUTH_URL` | in production | Public URL of the app, no trailing slash. On Railway it falls back to the service's public domain |
 | `RESEND_API_KEY` | no | Sends password reset emails through Resend |
 | `EMAIL_FROM` | no | Sender, for example `Poker League <noreply@yourdomain.com>` |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | no | Contact address shown on the terms and privacy pages |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | before launch | Contact address shown on the about, terms and privacy pages |
+| `NEXT_PUBLIC_OPERATOR_NAME` | before launch | Who runs the service (a person or company), shown on the same pages |
+| `NEXT_PUBLIC_OPERATOR_ADDRESS` | before launch | The operator's postal address |
+| `NEXT_PUBLIC_OPERATOR_ORG_NUMBER` | if registered | The operator's organisation number |
+| `NEXT_PUBLIC_SITE_URL` | no | Public address for canonical links. Falls back to `BETTER_AUTH_URL` |
+| `NEXT_PUBLIC_OPTIONAL_COOKIES` | no | Optional cookie purposes in use, for example `ads`. Empty means necessary cookies only, and no consent banner |
+
+Variables that start with `NEXT_PUBLIC_` are read when the app is built, so
+changing one needs a new deploy.
 
 ## Scripts
 
@@ -89,6 +102,7 @@ instead of being emailed.
 |---|---|
 | `npm run dev` | Development server |
 | `npm run build` | Production build |
+| `npm run build:e2e` | Production build with an optional cookie purpose switched on, for the end-to-end tests |
 | `npm start` | Applies pending migrations, then starts the production server |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
@@ -106,16 +120,19 @@ npm test
 ```
 
 End-to-end tests drive a real browser through sign-up, league creation,
-scoresheets, invites, guest linking, seasons, password reset and account
-deletion. They run against a production build and a separate database that is
-wiped on every run. The database name must contain `test`.
+scoresheets, invites, guest linking, seasons, password reset, account
+deletion, pictures, the public pages and calculators, and the cookie banner.
+They run against a production build and a separate database that is wiped on
+every run. The database name must contain `test`. The build for these tests
+switches on an optional cookie purpose so the consent banner has something to
+ask about.
 
 ```bash
 createdb poker_test
 ```
 
 ```bash
-npm run build
+npm run build:e2e
 ```
 
 ```bash

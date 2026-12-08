@@ -11,7 +11,13 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
           <LogoMark />
           {APP_NAME}
         </Link>
-        <nav className="flex items-center gap-1.5">
+        <nav aria-label="Main" className="flex items-center gap-1.5">
+          <LinkButton href="/guides" variant="ghost" size="sm" className="max-sm:hidden">
+            Guides
+          </LinkButton>
+          <LinkButton href="/tools" variant="ghost" size="sm" className="max-sm:hidden">
+            Tools
+          </LinkButton>
           <LinkButton href="/sign-in" variant="ghost" size="sm">
             Sign in
           </LinkButton>

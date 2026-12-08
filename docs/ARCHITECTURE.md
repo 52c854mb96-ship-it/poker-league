@@ -107,6 +107,29 @@ previous identity stays in the browser. A new account is only ever sent to an
 invite, the new-league form or the welcome screen. Opening a league you are
 not a member of redirects to your leagues with an explanation.
 
+## Public pages
+
+Guides, tools and policy pages live in `src/app/(marketing)` and are fully
+static. `src/lib/content.ts` lists the guides and tools once; menus, index
+pages, the footer and `/sitemap.xml` all read from it. The calculators run in
+the browser and share their arithmetic with unit-tested modules in `src/lib`
+(`payouts.ts`, `settle.ts`, `scoring.ts`). `/robots.txt` keeps search engines
+out of the signed-in app.
+
+## Cookie consent
+
+`src/lib/consent.ts` and `src/components/consent.tsx`. The only cookie the
+app itself needs is the sign-in session, which is strictly necessary. Optional
+purposes are declared in `NEXT_PUBLIC_OPTIONAL_COOKIES`. While that is empty
+no banner is shown, which is what the Norwegian regulator asks for when a
+site has nothing to request consent for.
+
+When a purpose is declared, the banner appears until the visitor answers.
+Nothing optional may run before that: wrap it in `<IfConsented purpose="…">`
+or check `useConsent()`. The answer is kept in the `pl_consent` cookie for
+180 days. "Cookie settings" in every footer reopens the choice. The reasons
+behind each behaviour are in [COMPLIANCE.md](COMPLIANCE.md).
+
 ## Sign-in
 
 Better Auth stores accounts and sessions in PostgreSQL and serves its

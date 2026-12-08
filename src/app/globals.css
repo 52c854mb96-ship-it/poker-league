@@ -187,3 +187,33 @@ dialog::backdrop {
     radial-gradient(90% 160% at 0% 50%, rgb(217 182 92 / 0.18), transparent 70%),
     rgb(217 182 92 / 0.05);
 }
+
+/* On/off switch in the cookie settings. */
+.consent-switch {
+  appearance: none;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--color-line-strong);
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.consent-switch::after {
+  content: "";
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--color-text);
+  transition: transform 0.15s;
+}
+.consent-switch:checked {
+  background: var(--color-felt-bright);
+}
+.consent-switch:checked::after {
+  transform: translateX(1.15rem);
+}

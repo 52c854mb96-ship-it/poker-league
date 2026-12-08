@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, Minus, Plus, X } from "lucide-react";
 import { saveGame, type GameInput } from "@/actions/games";
 import type { LeagueFormat } from "@/db/schema";
 import { cn } from "@/lib/cn";
+import { privateGameReminder } from "@/lib/limits";
 import { formatMoney, parseAmount, toInputValue } from "@/lib/money";
 import { tournamentCost, tournamentPoints } from "@/lib/scoring";
 import { Avatar, Badge, Button, Card, Field, FormMessage, Input, inputClass } from "./ui";
@@ -100,6 +101,7 @@ export function ScoresheetForm({
     let moneyIn = 0;
     let moneyOut = 0;
     let invalid = false;
+    let largestStake = 0;
     for (const row of rows) {
       const out = parseAmount(row.cashOut, currency);
       const paid = isTournament
@@ -108,9 +110,15 @@ export function ScoresheetForm({
       if (out === null || paid === null) invalid = true;
       moneyIn += paid ?? 0;
       moneyOut += out ?? 0;
+      largestStake = Math.max(largestStake, paid ?? 0);
     }
-    return { moneyIn, moneyOut, imbalance: moneyOut - moneyIn, invalid };
+    return { moneyIn, moneyOut, imbalance: moneyOut - moneyIn, invalid, largestStake };
   }, [rows, currency, isTournament, tournamentBuyIn]);
+  const reminder = privateGameReminder({
+    currency,
+    largestStake: totals.largestStake,
+    players: rows.length,
+  });
 
   function update(key: string, patch: Partial<Row>) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)));
@@ -482,6 +490,16 @@ export function ScoresheetForm({
           Tap a player above to add them to the sheet.
         </Card>
       )}
+
+      {reminder ? (
+        <FormMessage tone="info">
+          {reminder}{" "}
+          <Link href="/guides/home-poker-in-norway" target="_blank" className="underline underline-offset-2">
+            See the rules
+          </Link>
+          .
+        </FormMessage>
+      ) : null}
 
       {error ? (
         <FormMessage tone={duplicateGameId ? "info" : "error"}>

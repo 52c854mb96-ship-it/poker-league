@@ -175,7 +175,7 @@ export function SignUpForm() {
         {pending ? "Creating account…" : "Create account"}
       </Button>
       <p className="text-[13px] leading-snug text-faint">
-        By creating an account you agree to the{" "}
+        By creating an account you confirm that you are 18 or older and agree to the{" "}
         <Link href="/terms" className="underline hover:text-text">
           terms
         </Link>{" "}

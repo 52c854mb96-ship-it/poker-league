@@ -1,6 +1,9 @@
+import Link from "next/link";
+import { ContentList } from "@/components/article";
 import { Avatar, Badge, Card, LinkButton } from "@/components/ui";
 import { APP_TAGLINE } from "@/lib/brand";
 import { cn } from "@/lib/cn";
+import { GUIDES, TOOLS } from "@/lib/content";
 
 const SAMPLE = [
   { name: "Ingrid", games: 9, net: "+1,840" },
@@ -135,6 +138,23 @@ export default function LandingPage() {
               <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{feature.body}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="border-t border-line py-14">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="font-display text-[28px] leading-tight">Guides and tools</h2>
+          <Link href="/guides" className="text-[15px] font-medium text-gold hover:text-gold-bright">
+            All guides
+          </Link>
+        </div>
+        <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+          Free to use, no account needed: how to set up a league, score it fairly and settle up
+          without an argument.
+        </p>
+        <div className="mt-8 grid gap-x-6 gap-y-2.5 lg:grid-cols-2">
+          <ContentList entries={GUIDES.slice(0, 3)} />
+          <ContentList entries={TOOLS} />
         </div>
         <div className="mt-12 flex flex-col items-start gap-4 rounded-card border border-felt bg-felt/25 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>

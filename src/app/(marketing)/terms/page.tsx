@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { ContactLine, Prose } from "@/components/prose";
+import Link from "next/link";
+import { ContactLine, OperatorDetails, Prose } from "@/components/prose";
 import { APP_NAME } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "Terms" };
+export const metadata: Metadata = {
+  title: "Terms",
+  description: `The terms for using ${APP_NAME}, a scorekeeping tool for private poker games among friends.`,
+  alternates: { canonical: "/terms" },
+};
 
 export default function TermsPage() {
   return (
@@ -11,6 +16,9 @@ export default function TermsPage() {
         {APP_NAME} is a scorekeeping tool for private poker games among friends.
         By using it you agree to these terms.
       </p>
+
+      <h2>Who provides the service</h2>
+      <OperatorDetails />
 
       <h2>What the service is, and is not</h2>
       <ul>
@@ -37,7 +45,20 @@ export default function TermsPage() {
           live. Following the law that applies to your games is your
           responsibility.
         </li>
-        <li>You must be old enough to play poker legally where you live.</li>
+        <li>
+          <strong>You must be 18 or older</strong> to create an account, and old enough to
+          play poker legally where you live.
+        </li>
+        <li>
+          If you play in Norway, private poker for money is only lawful under the conditions
+          in the gambling regulation, such as play in a private home and at most 1,000
+          kroner staked per player per gathering. See our{" "}
+          <Link href="/guides/home-poker-in-norway">summary of the rules</Link>.
+        </li>
+        <li>
+          Do not use the service to organise poker as a business, to advertise games to
+          strangers, or to promote gambling services.
+        </li>
         <li>Keep your password private and do not use someone else’s account.</li>
         <li>
           Do not use the service to harass people, to break the law, or to
@@ -64,6 +85,19 @@ export default function TermsPage() {
         The service is in beta and provided as is, without guarantees. Features
         may change, and data loss, while unlikely, is possible. We may suspend
         accounts that break these terms.
+      </p>
+
+      <h2>Advertising</h2>
+      <p>
+        The service is free. We may show advertising on the public pages. It is kept
+        separate from our own content and is never shown inside your leagues.
+      </p>
+
+      <h2>Governing law</h2>
+      <p>
+        These terms are governed by Norwegian law. If you use the service as a consumer,
+        this does not take away any rights you have under the mandatory consumer protection
+        rules of the country where you live.
       </p>
 
       <h2>Changes</h2>

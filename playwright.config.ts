@@ -6,8 +6,30 @@ const DATABASE_URL =
 
 /**
  * End-to-end tests run against a production build and a separate test
- * database, which is wiped before every run. Build first: `npm run build`.
+ * database, which is wiped before every run. Build first with
+ * `npm run build:e2e`, which switches on an optional cookie purpose so the
+ * consent banner can be tested.
+ *
+ * Every test starts as a visitor who has already answered the banner (with
+ * "only necessary"), so it does not sit on top of the pages under test. The
+ * consent tests start from a clean browser instead.
  */
+export const ANSWERED_CONSENT = {
+  cookies: [
+    {
+      name: "pl_consent",
+      value: "v1.2026-12-01.none",
+      domain: "localhost",
+      path: "/",
+      expires: -1,
+      httpOnly: false,
+      secure: false,
+      sameSite: "Lax" as const,
+    },
+  ],
+  origins: [],
+};
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
@@ -18,6 +40,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     ...devices["Pixel 7"],
+    storageState: ANSWERED_CONSENT,
   },
   webServer: {
     command: `npx next start -p ${PORT}`,
