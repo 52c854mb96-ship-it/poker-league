@@ -1,21 +1,31 @@
-import { drizzle } from "drizzle-orm/node-postgres";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "./schema";
 
-const globalForDb = globalThis as unknown as { pgPool?: Pool };
+type Database = NodePgDatabase<typeof schema>;
 
-function createPool() {
+// Kept on globalThis so hot reloads in development reuse one pool.
+const globalForDb = globalThis as unknown as { database?: Database };
+
+function connect(): Database {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set");
   }
-  return new Pool({ connectionString, max: 10 });
+  return drizzle(new Pool({ connectionString, max: 10 }), { schema });
 }
 
-// Reuse one pool across hot reloads in development.
-const pool = globalForDb.pgPool ?? createPool();
-if (process.env.NODE_ENV !== "production") globalForDb.pgPool = pool;
+/**
+ * The database handle. It connects on first use rather than on import, so
+ * building the app does not need a database.
+ */
+export const db: Database = new Proxy({} as Database, {
+  get(_target, property) {
+    const database = (globalForDb.database ??= connect());
+    const value = Reflect.get(database, property);
+    return typeof value === "function" ? value.bind(database) : value;
+  },
+});
 
-export const db = drizzle(pool, { schema });
-export type Db = typeof db;
-export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export type Db = Database;
+export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];

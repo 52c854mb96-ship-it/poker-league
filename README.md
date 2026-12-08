@@ -1,36 +1,167 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Poker League
 
-## Getting Started
+Private poker leagues for groups of friends. Members log each game night on a
+shared scoresheet and the app keeps a season leaderboard, player statistics
+and an activity feed.
 
-First, run the development server:
+"Poker League" is a working title. The name lives in `src/lib/brand.ts`.
+
+The app keeps score only. It never accepts, holds or moves money.
+
+## What it does
+
+- **Leagues**: create a private league for cash games or tournaments, pick a
+  display currency, invite friends with a link or an 8-character code.
+- **Seasons**: each league has many seasons with start and end dates. A season
+  closes by itself after its end date and its final standings stay available.
+- **Shared scoresheet**: one sheet per game night. One person fills in the
+  whole table, or saves it as an open sheet so players add their own line.
+  For cash games the sheet shows whether buy-ins and cash-outs balance.
+- **Guests**: players without an account can be added by name. An admin can
+  later move a guest's history to the member who signed up.
+- **Leaderboard**: cash leagues rank by net result; tournament leagues rank by
+  points that scale with turnout (last place 1 point, one more per place, plus
+  2 for the winner; six players gives 8, 5, 4, 3, 2, 1).
+- **Player stats**: sessions, win rate, best and worst night, streak, and a
+  chart of net profit over time.
+- **Activity feed**: every session, edit, join and season result.
+- **Accounts**: email and password, password reset, account deletion.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Next.js 16 (App Router, React 19, TypeScript) |
+| Database | PostgreSQL with Drizzle ORM |
+| Sign-in | Better Auth (email and password) |
+| Styling | Tailwind CSS 4, hand-built components |
+| Charts | Recharts |
+| Email | Resend (optional, for password reset) |
+| Tests | Vitest (unit), Playwright (end to end) |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit.
+
+## Run it locally
+
+You need Node.js 22 or newer and a PostgreSQL database.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`: set `DATABASE_URL` to your database and `BETTER_AUTH_SECRET` to
+the output of `openssl rand -base64 32`. Then:
+
+```bash
+npm run db:migrate
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Without `RESEND_API_KEY`, password reset links are printed to the server log
+instead of being emailed.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variables
 
-## Learn More
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `BETTER_AUTH_SECRET` | yes | Signs sessions. Use a long random value and keep it secret |
+| `BETTER_AUTH_URL` | in production | Public URL of the app, no trailing slash. On Railway it falls back to the service's public domain |
+| `RESEND_API_KEY` | no | Sends password reset emails through Resend |
+| `EMAIL_FROM` | no | Sender, for example `Poker League <noreply@yourdomain.com>` |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | no | Contact address shown on the terms and privacy pages |
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm start` | Applies pending migrations, then starts the production server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript |
+| `npm test` | Unit tests |
+| `npm run test:e2e` | End-to-end tests (see below) |
+| `npm run db:generate` | Creates a migration after `src/db/schema.ts` changes |
+| `npm run db:migrate` | Applies pending migrations |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tests
 
-## Deploy on Vercel
+Unit tests cover scoring, money parsing and date logic:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm test
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+End-to-end tests drive a real browser through sign-up, league creation,
+scoresheets, invites, guest linking, seasons, password reset and account
+deletion. They run against a production build and a separate database that is
+wiped on every run. The database name must contain `test`.
+
+```bash
+createdb poker_test
+```
+
+```bash
+npm run build
+```
+
+```bash
+TEST_DATABASE_URL=postgres://user:password@localhost:5432/poker_test npm run test:e2e
+```
+
+## Deploy to Railway
+
+The app needs no Railway config file. Railway detects Next.js, runs
+`npm run build`, then `npm start`, which applies database migrations before
+the server starts.
+
+1. In Railway, create a project and choose **Deploy from GitHub repo**, then
+   pick this repository.
+2. Add a **PostgreSQL** database to the same project.
+3. On the app service, open **Variables** and add:
+   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
+   - `BETTER_AUTH_SECRET` = a value from `openssl rand -base64 32`
+4. Under **Settings → Networking**, generate a public domain.
+5. Under **Settings → Deploy**, set the healthcheck path to `/api/health`.
+6. Redeploy. Open the domain and create the first account.
+
+When a custom domain is added, set `BETTER_AUTH_URL` to it
+(`https://yourdomain.com`).
+
+### Password reset email
+
+Resend only delivers to other people from a verified sending domain. Until a
+custom domain is verified in Resend, reset links reach only the Resend account
+owner's own address. Once verified, set `RESEND_API_KEY` and `EMAIL_FROM`.
+
+## Project layout
+
+```
+drizzle/              SQL migrations
+scripts/migrate.mjs   Applies migrations (runs on start)
+src/actions/          Server actions: every write goes through these
+src/app/              Pages and API routes
+src/components/       Interface components
+src/db/               Schema and database connection
+src/lib/              Scoring, money, dates, sign-in, data queries
+tests/unit/           Vitest
+tests/e2e/            Playwright
+```
+
+## Not in the MVP
+
+Planned for later: achievements, challenges and forfeits, profile photos,
+Google sign-in, custom date filters, and a decision on monetisation.
+
+The terms and privacy pages are plain-language drafts and have not been
+reviewed by a lawyer.
