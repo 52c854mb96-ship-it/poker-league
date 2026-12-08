@@ -27,6 +27,17 @@ The owner will bring their answer to a new session. Until then, nothing is
 blocked technically, but the name, the operator details, the domain and the
 marketing all wait for it.
 
+## A friend test may come first
+
+The owner plans to try the site with their own group of friends while
+waiting, and may bring feedback to implement before the regulator answers.
+That work does not depend on the answer. Handle it like any other change:
+feature branch, tests, report, merge when the owner says so.
+
+One thing friends may run into: password-reset email only reaches the Resend
+account owner until a sending domain is verified, so a friend who forgets
+their password cannot reset it yet.
+
 ## When the answer arrives
 
 Ask the owner to paste the full reply, then go through it question by
