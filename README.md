@@ -173,8 +173,9 @@ owner's own address. Once verified, set `RESEND_API_KEY` and `EMAIL_FROM`.
 ## Project layout
 
 ```
+docs/                 Architecture, compliance notes and the handoff
 drizzle/              SQL migrations
-scripts/migrate.mjs   Applies migrations (runs on start)
+scripts/              Migration runner; generator for the time zone table
 src/actions/          Server actions: every write goes through these
 src/app/              Pages and API routes
 src/components/       Interface components
@@ -186,8 +187,11 @@ tests/e2e/            Playwright
 
 ## Not in the MVP
 
-Planned for later: achievements, challenges and forfeits, Google sign-in,
-custom date filters, and a decision on monetisation.
+Planned for later: achievements, challenges and forfeits, Google sign-in and
+custom date filters. Income is planned through ads on the public pages once
+the company and domain exist; see `docs/HANDOFF.md` for the order of work.
+
+"Poker League" is a working title.
 
 The terms and privacy pages are plain-language drafts and have not been
 reviewed by a lawyer.
