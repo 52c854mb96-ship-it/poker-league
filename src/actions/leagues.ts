@@ -1,0 +1,251 @@
+"use server";
+
+import { and, eq, isNotNull, ne } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { db } from "@/db";
+import { league, leaguePlayer, season } from "@/db/schema";
+import { logActivity } from "@/lib/data/activity";
+import { isIsoDate, isValidTimeZone } from "@/lib/dates";
+import { generateInviteCode, normaliseInviteCode } from "@/lib/invite";
+import { CURRENCY_CODES } from "@/lib/money";
+import { getOptionalUser } from "@/lib/session";
+import {
+  ADMIN_ONLY,
+  fail,
+  firstIssue,
+  getActionContext,
+  NOT_SIGNED_IN,
+  type ActionResult,
+} from "./shared";
+
+const leagueName = z
+  .string()
+  .trim()
+  .min(2, "Give the league a name of at least 2 characters.")
+  .max(50, "Keep the league name under 50 characters.");
+
+const isoDate = z.string().refine(isIsoDate, "Enter a valid date.");
+
+const createSchema = z
+  .object({
+    name: leagueName,
+    format: z.enum(["cash", "tournament"], "Choose cash games or tournaments."),
+    currency: z.string().refine((c) => CURRENCY_CODES.includes(c), "Choose a currency."),
+    timezone: z.string().refine(isValidTimeZone).catch("UTC"),
+    seasonName: z
+      .string()
+      .trim()
+      .min(1, "Give the first season a name.")
+      .max(40, "Keep the season name under 40 characters."),
+    startsOn: isoDate,
+    endsOn: isoDate,
+  })
+  .refine((v) => v.endsOn >= v.startsOn, "The season must end after it starts.");
+
+export async function createLeague(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const user = await getOptionalUser();
+  if (!user) return fail(NOT_SIGNED_IN);
+
+  const parsed = createSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return fail(firstIssue(parsed.error));
+  const input = parsed.data;
+
+  const leagueId = await db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(league)
+      .values({
+        name: input.name,
+        format: input.format,
+        currency: input.currency,
+        timezone: input.timezone,
+        inviteCode: generateInviteCode(),
+      })
+      .returning({ id: league.id });
+
+    await tx.insert(leaguePlayer).values({
+      leagueId: created.id,
+      userId: user.id,
+      displayName: user.name,
+      role: "admin",
+    });
+    await tx.insert(season).values({
+      leagueId: created.id,
+      name: input.seasonName,
+      startsOn: input.startsOn,
+      endsOn: input.endsOn,
+    });
+    await logActivity(tx, {
+      leagueId: created.id,
+      actorName: user.name,
+      type: "league_created",
+      data: { leagueName: input.name },
+    });
+    return created.id;
+  });
+
+  revalidatePath("/leagues");
+  redirect(`/leagues/${leagueId}?welcome=1`);
+}
+
+export async function joinLeague(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const user = await getOptionalUser();
+  if (!user) return fail(NOT_SIGNED_IN);
+
+  const code = normaliseInviteCode(String(formData.get("code") ?? ""));
+  if (code.length !== 8) return fail("Invite codes are 8 characters, like K7M2-9XQP.");
+
+  const [found] = await db.select().from(league).where(eq(league.inviteCode, code));
+  if (!found) return fail("No league uses that code. Check it with whoever invited you.");
+
+  const [existing] = await db
+    .select()
+    .from(leaguePlayer)
+    .where(and(eq(leaguePlayer.leagueId, found.id), eq(leaguePlayer.userId, user.id)));
+
+  if (existing?.status === "active") redirect(`/leagues/${found.id}`);
+
+  await db.transaction(async (tx) => {
+    if (existing) {
+      // Coming back: earlier results are still attached to this player.
+      await tx
+        .update(leaguePlayer)
+        .set({ status: "active", role: "member", displayName: user.name })
+        .where(eq(leaguePlayer.id, existing.id));
+    } else {
+      await tx.insert(leaguePlayer).values({
+        leagueId: found.id,
+        userId: user.id,
+        displayName: user.name,
+        role: "member",
+      });
+    }
+    await logActivity(tx, {
+      leagueId: found.id,
+      actorName: user.name,
+      type: "member_joined",
+    });
+  });
+
+  revalidatePath("/leagues");
+  redirect(`/leagues/${found.id}`);
+}
+
+const settingsSchema = z.object({
+  leagueId: z.string(),
+  name: leagueName,
+  currency: z.string().refine((c) => CURRENCY_CODES.includes(c), "Choose a currency."),
+  sessionPolicy: z.enum(["members", "admins"]),
+});
+
+export async function updateLeagueSettings(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsed = settingsSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return fail(firstIssue(parsed.error));
+  const input = parsed.data;
+
+  const ctx = await getActionContext(input.leagueId);
+  if (typeof ctx === "string") return fail(ctx);
+  if (!ctx.isAdmin) return fail(ADMIN_ONLY);
+
+  await db
+    .update(league)
+    .set({
+      name: input.name,
+      currency: input.currency,
+      sessionPolicy: input.sessionPolicy,
+    })
+    .where(eq(league.id, ctx.league.id));
+
+  revalidatePath(`/leagues/${ctx.league.id}`, "layout");
+  revalidatePath("/leagues");
+  return { ok: true };
+}
+
+export async function regenerateInviteCode(leagueId: string): Promise<ActionResult> {
+  const ctx = await getActionContext(leagueId);
+  if (typeof ctx === "string") return fail(ctx);
+  if (!ctx.isAdmin) return fail(ADMIN_ONLY);
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(league)
+      .set({ inviteCode: generateInviteCode() })
+      .where(eq(league.id, ctx.league.id));
+    await logActivity(tx, {
+      leagueId: ctx.league.id,
+      actorName: ctx.me.displayName,
+      type: "invite_regenerated",
+    });
+  });
+
+  revalidatePath(`/leagues/${ctx.league.id}`, "layout");
+  return { ok: true };
+}
+
+export async function deleteLeague(
+  _previous: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  const ctx = await getActionContext(String(formData.get("leagueId") ?? ""));
+  if (typeof ctx === "string") return fail(ctx);
+  if (!ctx.isAdmin) return fail(ADMIN_ONLY);
+
+  const typed = String(formData.get("confirm") ?? "").trim();
+  if (typed !== ctx.league.name) {
+    return fail("Type the league name exactly to confirm.");
+  }
+
+  await db.delete(league).where(eq(league.id, ctx.league.id));
+  revalidatePath("/leagues");
+  redirect("/leagues");
+}
+
+export async function leaveLeague(leagueId: string): Promise<ActionResult> {
+  const ctx = await getActionContext(leagueId);
+  if (typeof ctx === "string") return fail(ctx);
+
+  const others = await db
+    .select()
+    .from(leaguePlayer)
+    .where(
+      and(
+        eq(leaguePlayer.leagueId, ctx.league.id),
+        eq(leaguePlayer.status, "active"),
+        isNotNull(leaguePlayer.userId),
+        ne(leaguePlayer.id, ctx.me.id),
+      ),
+    );
+
+  if (others.length === 0) {
+    // Nobody would be able to open the league again, so it goes too.
+    await db.delete(league).where(eq(league.id, ctx.league.id));
+  } else {
+    if (ctx.isAdmin && !others.some((p) => p.role === "admin")) {
+      return fail("You are the only admin. Make another member an admin before leaving.");
+    }
+    await db.transaction(async (tx) => {
+      await tx
+        .update(leaguePlayer)
+        .set({ status: "left", role: "member" })
+        .where(eq(leaguePlayer.id, ctx.me.id));
+      await logActivity(tx, {
+        leagueId: ctx.league.id,
+        actorName: ctx.me.displayName,
+        type: "member_left",
+      });
+    });
+  }
+
+  revalidatePath("/leagues");
+  redirect("/leagues");
+}
