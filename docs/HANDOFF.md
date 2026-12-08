@@ -49,7 +49,8 @@ question. The numbers match the letter.
    final name is chosen after, and based on, this answer. Renaming touches
    `src/lib/brand.ts` (`APP_NAME`, `APP_TAGLINE`), the logo mark in
    `src/components/ui.tsx`, and any wording they ask to change.
-6. **Anything else they raise.** Record it in `docs/COMPLIANCE.md` with the
+6. **Anything else they raise.** The letter asks this as a closing sentence,
+   not as a numbered question. Record it in `docs/COMPLIANCE.md` with the
    date of the reply.
 
 Whatever they say, record the answer and its date in `docs/COMPLIANCE.md`

@@ -1,105 +1,42 @@
 # Henvendelse til Lotteritilsynet
 
-Utkast til e-post. Sendes til **postmottak@lottstift.no** (Lotteritilsynet oppgir e-post
-som kanal for konkrete saker, og en saksbehandlingstid på inntil én måned). Fyll inn
-feltene i hakeparentes før sending. Henvendelsen blir journalført og kan bli offentlig.
-
----
+Utkast til e-post, i ren tekst slik at den kan limes rett inn. Sendes til
+**postmottak@lottstift.no** (Lotteritilsynet oppgir e-post som kanal for konkrete saker,
+og en saksbehandlingstid på inntil én måned). Henvendelsen blir journalført og kan bli
+offentlig.
 
 **Emne:** Forespørsel om veiledning: nettjeneste for resultatføring i private pokerlag (pengespilloven §§ 4, 6 og 22, pengespillforskriften § 36 bokstav b)
 
+```text
 Hei,
 
-Jeg planlegger å lansere en gratis nettjeneste der vennegjenger kan føre resultater fra
-pokerkvelder de spiller hjemme hos hverandre. Tjenesten er tenkt drevet gjennom et
-norsk aksjeselskap. Før tjenesten lanseres og markedsføres, ønsker jeg
-Lotteritilsynets veiledning om hvordan den forholder seg til pengespilloven og
-pengespillforskriften.
+Jeg skriver fordi jeg ønsker veiledning om en nettjeneste jeg har utviklet, før den lanseres og markedsføres. Tjenesten er tenkt drevet gjennom et norsk aksjeselskap.
 
-## Kort om tjenesten
+Tjenesten er en resultattavle for vennegjenger som spiller poker hjemme hos hverandre. Den har foreløpig arbeidstittelen «Poker League», men navnet er ikke bestemt, og jeg vil gjerne ta hensyn til tilbakemeldingen deres når det velges.
 
-Tjenesten har ikke fått et endelig navn. «Poker League» er bare en arbeidstittel.
-Navnet blir bestemt etter, og på bakgrunn av, Lotteritilsynets tilbakemelding.
+Det spilles ikke poker i tjenesten. Spillet foregår ved et vanlig bord, og etterpå legger en av deltakerne inn hvem som var med og hvordan kvelden endte: innskudd og utbetaling per spiller, eller plassering i en turnering. Ut fra dette lager tjenesten en resultattavle for sesongen og litt statistikk. Den kan også brukes uten beløp, bare med poeng. Tjenesten tar ikke imot innskudd, holder ingen saldo, formidler ingen betalinger og betaler ikke ut premier. Den tar heller ingen avgift eller provisjon, og inntekten avhenger ikke av om eller hvor mye brukerne spiller. Planen er å finansiere den med vanlige annonser på de offentlige informasjonssidene, ikke inne i ligaene, og med pengespillannonser blokkert.
 
-Tjenesten er en resultattavle, ikke et spill:
+En liga er lukket. Man kommer bare inn med en invitasjon fra noen man kjenner, og tjenesten har verken søk etter ligaer eller noen funksjon som kobler fremmede sammen.
 
-- Det spilles ikke poker i tjenesten. Den har ingen kortstokk, ingen kortutdeling og
-  ingen tilfeldighetsgenerator. Spillet foregår ved et fysisk bord.
-- Tjenesten tar ikke imot innskudd, holder ingen saldo, formidler ingen betalinger og
-  utbetaler ingen premier. Den tar ingen avgift, rake eller provisjon, og har ingen
-  inntekt som avhenger av om, hvor ofte eller for hvor mye brukerne spiller.
-- En liga er lukket. Man blir medlem ved å få en invitasjonslenke eller -kode fra noen
-  man kjenner. Tjenesten har ikke søk etter ligaer og kobler ikke fremmede spillere
-  sammen.
-- Etter en spillekveld skriver et medlem inn hvem som deltok og hvordan kvelden endte:
-  innskudd og utbetaling per spiller (cash game) eller plassering (turnering).
-  Tjenesten regner ut en resultattavle for sesongen og enkel statistikk. Beløpene er
-  tall brukerne selv skriver inn i etterkant. Tjenesten kan også brukes helt uten
-  beløp, kun med poeng.
-- Tjenesten er gratis. Planlagt inntekt er ordinære annonser (Google AdSense) på de
-  offentlige informasjonssidene, ikke inne i ligaene. Annonser for pengespill skal
-  være blokkert.
+Jeg har forsøkt å legge til rette for at brukerne holder seg innenfor regelverket. Det er 18-årsgrense. For ligaer i Norge vises vilkårene i pengespillforskriften § 36 bokstav b før en spillekveld registreres, med lenke til deres sider, og brukeren får en påminnelse hvis det føres mer enn 1000 kroner i innskudd på én spiller eller flere enn 20 deltakere på én kveld. Brukervilkårene forbyr å bruke tjenesten til å organisere poker som næring eller til å markedsføre spill overfor fremmede, og tjenesten har en egen side om ansvarlig spill med henvisning til Hjelpelinjen.
 
-Tiltak som allerede er bygget inn:
+Det jeg lurer på er dette:
 
-- Aldersgrense på 18 år.
-- For ligaer som spiller i Norge vises vilkårene i pengespillforskriften § 36 bokstav b
-  før en spillekveld registreres (privat hjem, ikke profesjonelt preg, maksimalt 20
-  spillere, høyeste innsats 1000 kroner per spiller per sammenkomst, 18 år, ikke
-  kreditt, ingen betalt medhjelper), med lenke til Lotteritilsynets sider.
-- Tjenesten gir en påminnelse dersom det registreres mer enn 1000 kroner i innskudd
-  for én spiller eller flere enn 20 deltakere på én kveld.
-- Brukervilkårene forbyr å bruke tjenesten til å organisere poker som næring, til å
-  markedsføre spill overfor fremmede eller til å fremme pengespilltilbud.
-- Egen side om ansvarlig spill med henvisning til Hjelpelinjen.
+1. Kan en slik tjeneste anses som å «tilby eller medvirke til å tilby pengespill» etter pengespilloven § 4, når den bare registrerer resultater i etterkant? Jeg forstår det slik at forbudet i § 4 ikke gjelder pengespill som omfattes av § 22, men vil gjerne ha deres syn.
 
-## Spørsmål
+2. § 22 sier at slike pengespill ikke kan gjennomføres på digitale plattformer. På nettsidene deres står det at man likevel kan bruke Vipps og sosiale medier. Regnes spillet som gjennomført på en digital plattform dersom det spilles ved et fysisk bord og resultatene føres i en nettjeneste etterpå?
 
-1. **Medvirkning (pengespilloven § 4).** Vil Lotteritilsynet anse en slik
-   resultatføringstjeneste som å «tilby eller medvirke til å tilby pengespill»? Jeg
-   legger til grunn at forbudet i § 4 ikke gjelder pengespill som omfattes av § 22, og
-   ber om tilsynets syn på om tjenesten overhodet er en del av tilbudet av
-   pengespillet, når den bare registrerer resultater i etterkant.
+3. Kan selskapet bak tjenesten bli ansett som en medhjelper som gjennomfører eller arrangerer pengespillet mot vederlag, når tjenesten er gratis og annonseinntektene ikke har noen tilknytning til det enkelte spillet?
 
-2. **Digitale plattformer (pengespilloven § 22 første ledd).** Bestemmelsen sier at
-   slike pengespill ikke kan gjennomføres på digitale plattformer. Tilsynet skriver på
-   sine nettsider at man likevel kan bruke Vipps som betalingsløsning og sosiale medier
-   for å informere om spillet. Vil et privat pokerlag som spiller ved et fysisk bord,
-   men fører resultatene i en nettjeneste etterpå, anses å gjennomføre spillet på en
-   digital plattform?
+4. Dere skriver at vilkåret om profesjonelt preg forbyr spilleklubber, større turneringer og poker med arrangør. Får spillet et profesjonelt preg bare av at en fast vennegjeng spiller jevnlig, for eksempel én gang i måneden, og fører en felles resultattavle gjennom en sesong? Og har det noe å si om det bare konkurreres om poeng, eller om gjengen selv deler ut en premie til sesongvinneren?
 
-3. **Medhjelper (pengespilloven § 22 første ledd).** Kan selskapet bak tjenesten bli
-   ansett som en medhjelper som gjennomfører eller arrangerer pengespillet mot
-   vederlag, når tjenesten er gratis for brukerne og finansieres av annonser uten
-   tilknytning til det enkelte spillet?
+5. Kan markedsføring av selve tjenesten, for eksempel i sosiale medier, anses som markedsføring av pengespill uten tillatelse etter § 6? Er det noe ved utformingen, ordbruken eller navnevalget dere mener jeg bør unngå?
 
-4. **Profesjonelt preg (pengespillforskriften § 36 bokstav b).** Tilsynet skriver at
-   vilkåret forbyr etablering av spilleklubber, større turneringer og arrangementer i
-   private hjem, og organisering av poker med arrangør. Vil det at en fast vennegjeng
-   spiller jevnlig, for eksempel månedlig, og fører en felles resultattavle over en
-   sesong, i seg selv gi spillet et profesjonelt preg? Har det betydning om
-   rangeringen bare gjelder poeng og ære, eller om gjengen selv velger å dele ut en
-   premie til sesongvinneren?
-
-5. **Markedsføring (pengespilloven § 6).** Vil markedsføring av selve
-   resultatføringstjenesten, for eksempel i sosiale medier, kunne anses som
-   markedsføring av pengespill uten tillatelse? Er det forhold ved utformingen, for
-   eksempel visning av beløp eller ordbruk, som tilsynet mener bør endres for å unngå
-   dette? Siden navnet ikke er valgt ennå, tar jeg også gjerne imot synspunkter på om
-   det bør unngå ord som «poker» eller «liga».
-
-6. **Andre forhold.** Er det andre regler jeg bør være oppmerksom på, eller tiltak
-   Lotteritilsynet anbefaler for en tjeneste som dette?
-
-Jeg viser gjerne frem tjenesten eller gir tilgang til en testversjon dersom det er
-nyttig for vurderingen. Jeg tilpasser tjenesten etter tilsynets veiledning før
-lansering.
+Hvis det er andre regler jeg bør kjenne til, eller tiltak dere anbefaler, tar jeg gjerne imot det også. Jeg viser gjerne frem tjenesten eller gir dere tilgang til en testversjon, og jeg vil tilpasse den etter veiledningen deres før lansering.
 
 På forhånd takk for hjelpen.
 
 Med vennlig hilsen
-
 [Fullt navn]
-[Adresse]
 [Telefon]
-[E-post]
+```
