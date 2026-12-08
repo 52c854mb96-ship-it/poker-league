@@ -17,10 +17,11 @@ when work resumes. Update or delete it once the points below are settled.
 
 ## What we are waiting for
 
-The owner is sending an enquiry to Lotteritilsynet (the Norwegian gambling
-regulator) at postmottak@lottstift.no. The text is in
-[lotteritilsynet-henvendelse.md](lotteritilsynet-henvendelse.md). They state a
-processing time of up to one month and give guidance, not binding rulings.
+The owner sent an enquiry to Lotteritilsynet (the Norwegian gambling
+regulator) at postmottak@lottstift.no on 8 December 2026 at 21:54. The text
+as sent is in [lotteritilsynet-henvendelse.md](lotteritilsynet-henvendelse.md).
+They state a processing time of up to one month, so expect an answer by early
+January 2027, and they give guidance, not binding rulings.
 
 The owner will bring their answer to a new session. Until then, nothing is
 blocked technically, but the name, the operator details, the domain and the
